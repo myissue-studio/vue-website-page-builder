@@ -68,14 +68,15 @@ watch(
       userForPageBuilder: {
         id: 1,
         name: 'Jane Doe',
-        image: '/jane_doe.jpg',
+        // BASE_URL: the demo also runs under a sub-path on GitHub Pages (/vue-website-page-builder/demo/)
+        image: `${import.meta.env.BASE_URL}jane_doe.jpg`,
       },
       updateOrCreate: {
         formType: 'update',
         formName: 'collection',
       },
       pageBuilderLogo: {
-        src: '/logo/logo.svg',
+        src: `${import.meta.env.BASE_URL}logo/logo.svg`,
       },
       resourceData: {
         title: demoPost.value.title,

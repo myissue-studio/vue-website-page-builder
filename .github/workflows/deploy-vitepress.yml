@@ -39,6 +39,13 @@ jobs:
       - name: Build VitePress docs
         run: npm run docs:build
 
+      # The live demo (was www.mybuilder.dev) lives inside the docs site at /demo/.
+      # Built after the docs, because the docs build empties .vitepress/dist.
+      - name: Build demo app into docs/demo
+        run: npx vite build --base=/vue-website-page-builder/demo/ --outDir .vitepress/dist/demo --emptyOutDir
+        env:
+          VITE_UNSPLASH_KEY: ${{ secrets.VITE_UNSPLASH_KEY }}
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

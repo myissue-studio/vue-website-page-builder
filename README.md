@@ -4,7 +4,7 @@
 
 # Vue 3 Page Builder — Free Open-Source Visual Editor for Ecommerce Admin, SaaS & Headless CMS
 
-**[MyBuilder](https://mybuilder.dev)** is a **free, open-source, self-hosted Vue 3 page builder** you embed in your own product — not a locked hosted CMS. Use it as a **drag-and-drop visual editor** for **ecommerce admin panels**, **multi-tenant SaaS**, and **API-backed headless CMS** dashboards. Connect your media library and product catalog, then save portable HTML to your backend.
+**[MyBuilder](https://myissue-studio.github.io/vue-website-page-builder/demo/)** is a **free, open-source, self-hosted Vue 3 page builder** you embed in your own product — not a locked hosted CMS. Use it as a **drag-and-drop visual editor** for **ecommerce admin panels**, **multi-tenant SaaS**, and **API-backed headless CMS** dashboards. Connect your media library and product catalog, then save portable HTML to your backend.
 
 Search-friendly aliases: Vue page builder · Vue website builder · open source page builder · self-hosted page builder · drag and drop editor for Vue · ecommerce page builder · headless CMS visual editor · Builder.io alternative for Vue · GrapesJS alternative for Vue 3.
 
@@ -39,7 +39,7 @@ Free **Vue 3 page builder** with drag-and-drop editing for ecommerce admin, SaaS
 
 Try the live demo to explore real-time visual updates and smooth content management.
 <br>
-[Play with the Page Builder](https://mybuilder.dev)
+[Play with the Page Builder](https://myissue-studio.github.io/vue-website-page-builder/demo/)
 
 Create and enhance digital experiences with Vue on any backend.
 Experience the power and simplicity of the Vue Website Page Builder in action, with a live SEO analyzer for content optimization.
@@ -78,7 +78,7 @@ Most page builders are tied to one CMS, one storefront, or one cloud platform. T
 - **Integration-first** — inject `:CustomMediaLibraryComponent` and `:DisplayProducts` instead of being locked to one asset provider or product database
 - **Your backend stays in charge** — authentication, permissions, publishing, CDN, and checkout remain on your stack; the builder focuses on visual editing and portable HTML output
 
-[Live demo](https://mybuilder.dev) · [Display Products guide](https://myissue-studio.github.io/vue-website-page-builder/display-products)
+[Live demo](https://myissue-studio.github.io/vue-website-page-builder/demo/) · [Display Products guide](https://myissue-studio.github.io/vue-website-page-builder/display-products)
 
 ## Ecommerce Product Sections
 
@@ -214,7 +214,7 @@ Large vendors win on brand recognition and sales teams. This project wins when y
 | **Vendor lock-in** | MIT-licensed, npm package, runs in **your** Vue/Nuxt/Laravel admin. You keep HTML, auth, and hosting. |
 | **Data, GDPR & compliance** | Content never has to leave your infrastructure. You apply **your** policies, audit trail, and region hosting — not a third-party editor cloud. |
 | **Roles & collaboration** | Permissions, SSO, and multi-user workflows stay in **your** product (where enterprises already invest). The builder is the visual layer. |
-| **Support & SLAs** | Community + docs for the editor; **your** team owns production SLAs for the full stack — or hire [customization support](https://mybuilder.dev). |
+| **Support & SLAs** | Community + docs for the editor; **your** team owns production SLAs for the full stack — or hire [customization support](https://www.myissue.studio). |
 | **Ecosystem & integrations** | Integration-first hooks: `:CustomMediaLibraryComponent`, `:DisplayProducts`, TypeScript APIs, portable HTML — plug Shopify, WooCommerce, S3, Cloudinary, Strapi, Directus, or custom APIs. |
 | **Scale & traffic** | The builder is for **authoring**. Public traffic hits **your** CDN, storefront, and database — the same pattern used by serious headless setups. |
 | **Bundle & performance** | Ship the editor to admin users only; publish lean HTML to the public site. Tree-shake and lazy-load the builder where needed. |
@@ -224,7 +224,7 @@ Large vendors win on brand recognition and sales teams. This project wins when y
 
 **Not a replacement for:** a full hosted CMS with built-in A/B testing, managed CDN, and enterprise procurement packs out of the box — and that is intentional. Pair this open-source page builder with the platform you already trust for those jobs.
 
-Live product: [mybuilder.dev](https://mybuilder.dev) · Docs: [Guides](https://myissue-studio.github.io/vue-website-page-builder/) · npm: `@myissue/vue-website-page-builder`
+Live demo: [demo](https://myissue-studio.github.io/vue-website-page-builder/demo/) · Docs: [Guides](https://myissue-studio.github.io/vue-website-page-builder/) · npm: `@myissue/vue-website-page-builder`
 
 ## Overview
 
@@ -253,7 +253,7 @@ A Page Builder designed for growth. Build your website pages with ready-made com
 
 The Vue Website Page Builder is built for production admin products: merchants and editors design landing pages, collection pages, and campaign blocks while your platform owns catalog, checkout, auth, and hosting.
 
-A live reference implementation is **[myself.ae](https://myself.ae)** / **[mybuilder.dev](https://mybuilder.dev)** — a Vue-based visual editor with product sections, media integration, responsive components, and HTML persistence suitable for ecommerce and multi-tenant SaaS.
+A live reference implementation is **[myself.ae](https://myself.ae)** / **[live demo](https://myissue-studio.github.io/vue-website-page-builder/demo/)** — a Vue-based visual editor with product sections, media integration, responsive components, and HTML persistence suitable for ecommerce and multi-tenant SaaS.
 
 **Typical production shape:**
 
@@ -409,7 +409,7 @@ If you discover a security vulnerability, please send us a message.
 
 If you have any questions or if you're looking for customization, feel free to connect with our developers.
 
-- [Contact](https://mybuilder.dev)
+- [Contact](https://www.myissue.studio)
 
 ## Report Issues or Request Features
 

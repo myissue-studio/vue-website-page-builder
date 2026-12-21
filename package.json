@@ -67,7 +67,7 @@
   "bugs": {
     "url": "https://github.com/myissue-studio/vue-website-page-builder/issues"
   },
-  "homepage": "https://www.mybuilder.dev",
+  "homepage": "https://myissue-studio.github.io/vue-website-page-builder/",
   "engines": {
     "node": ">=18.0.0",
     "npm": ">=8.0.0"

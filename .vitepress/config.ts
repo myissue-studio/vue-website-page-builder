@@ -29,7 +29,7 @@ export default defineConfig({
     nav: [
       { text: 'Home', link: '/' },
       { text: 'Getting Started', link: '/getting-started' },
-      { text: 'Demo', link: 'https://mybuilder.dev' },
+      { text: 'Demo', link: 'https://myissue-studio.github.io/vue-website-page-builder/demo/' },
     ],
 
     sidebar: [
