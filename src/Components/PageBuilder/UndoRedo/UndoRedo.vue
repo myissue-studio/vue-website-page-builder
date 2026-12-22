@@ -111,9 +111,7 @@ defineExpose({ handleUndo, handleRedo, canUndo, canRedo, handleHistorySelect })
 
 <template>
   <GlobalLoader v-if="getIsLoadingGlobal"></GlobalLoader>
-  <div
-    class="pbx-navbarGroup pbx-flex-1 pbx-flex pbx-justify-center pbx-items-center pbx-py-1 pbx-w-full pbx-gap-1"
-  >
+  <div class="pbx-navbarCluster">
     <button
       type="button"
       :disabled="!canUndo"
@@ -147,7 +145,7 @@ defineExpose({ handleUndo, handleRedo, canUndo, canRedo, handleHistorySelect })
             {{ translate('Open history') }}
             {{ historyIndex + 1 }}/{{ historyLength }}
           </span>
-          <span v-if="historyLength >= 1" class="pbx-text-[10px] pbx-text-gray-600" n="true">
+          <span v-if="historyLength >= 1" class="pbx-text-[10px] pbx-text-gray-600">
             {{ historyLength }}
           </span>
           <div
@@ -246,14 +244,14 @@ defineExpose({ handleUndo, handleRedo, canUndo, canRedo, handleHistorySelect })
 }
 
 :deep(.pbx-history-dropdown-menu) {
-  /* Center under the small trigger so a wide panel does not spill off-screen left. */
-  left: 50%;
+  /* Lines up with the left edge of the top bar (.pbx-navbarStart), so it never leaves the screen. */
+  top: calc(100% + 0.5rem);
+  left: 0;
   right: auto;
-  width: min(22rem, calc(100vw - 1.5rem));
+  width: min(22rem, calc(var(--pbx-builder-visible-width, 100vw) - 1.25rem));
   min-width: 0;
-  max-width: min(22rem, calc(100vw - 1.5rem));
+  max-width: none;
   max-height: 28rem;
-  transform: translateX(-50%);
   padding: 0.375rem;
   border-radius: 0.75rem;
   display: flex;

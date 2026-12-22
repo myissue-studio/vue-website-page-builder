@@ -41,7 +41,6 @@ import {
 } from '../utils/builder/slider-layout'
 import {
   preserveOriginalInlineHtmlIfUnchanged,
-  rememberInlineTipTapHostClass,
   refreshInlineTipTapHostClassSnapshot,
   restoreInlineTipTapHostElement,
   stripInlineTipTapHostArtifacts,
@@ -170,6 +169,9 @@ export class PageBuilderService {
   private originalPageSettings: PageSettings | null = null
   // Holds data to be mounted when pagebuilder is not yet present in the DOM
   private savedMountComponents: BuilderResourceData | null = null
+  // Latest page when the browser storage was too full to keep it, so publishing
+  // still returns what is on the canvas and never an older draft.
+  private unstoredDraft: { key: string; json: string } | null = null
   private pendingMountComponents: BuilderResourceData | null = null
   private globalStylesObserver: MutationObserver | null = null
   private _pendingPageSettings: PageSettings | null = null
@@ -279,6 +281,7 @@ export class PageBuilderService {
   private flushStyleSnapshot(): void {
     this.cancelStyleSnapshotTimer()
     // While TipTap is open the DOM must not be saved; finishInlineTipTapEditor() retries.
+    if (typeof document === 'undefined') return
     if (!this.hasPendingStyleSnapshot || this.isInlineTipTapActive()) return
     this.hasPendingStyleSnapshot = false
     this.saveDomComponentsToLocalStorage()
@@ -1045,8 +1048,11 @@ export class PageBuilderService {
             )
             const htmlString = this.renderComponentsToHtml(passedComponentsArray)
             await this.completeMountProcess(htmlString, true, sessionToken)
-            await sleep(500)
-            this.pageBuilderStateStore.setHasLocalDraftForUpdate(true)
+            // Published or saved before: the draft is the same page, so there is nothing to ask.
+            if (this.localDraftDiffersFromCanvas()) {
+              await sleep(500)
+              this.pageBuilderStateStore.setHasLocalDraftForUpdate(true)
+            }
             return
           }
 
@@ -1081,8 +1087,11 @@ export class PageBuilderService {
             )
             const htmlString = this.renderComponentsToHtml(this.pendingMountComponents)
             await this.completeMountProcess(htmlString, true, sessionToken)
-            await sleep(500)
-            this.pageBuilderStateStore.setHasLocalDraftForUpdate(true)
+            // Published or saved before: the draft is the same page, so there is nothing to ask.
+            if (this.localDraftDiffersFromCanvas()) {
+              await sleep(500)
+              this.pageBuilderStateStore.setHasLocalDraftForUpdate(true)
+            }
             this.pendingMountComponents = null
             return
           }
@@ -2566,7 +2575,7 @@ export class PageBuilderService {
       if (this.pageBuilderStateStore.getIsSaving) return
       try {
         this.pageBuilderStateStore.setIsSaving(true)
-        this.saveDomComponentsToLocalStorage()
+        this.saveOrThrow()
         await sleep(400)
       } catch (err) {
         console.error('Error trying auto save during image settings.', err)
@@ -2612,7 +2621,7 @@ export class PageBuilderService {
             return
           }
           this.pageBuilderStateStore.setIsSaving(true)
-          this.saveDomComponentsToLocalStorage()
+          this.saveOrThrow()
           // Remount from syncDomToStoreOnly drops listeners — put them back.
           await this.addListenersToEditableElements()
           await sleep(400)
@@ -2645,7 +2654,7 @@ export class PageBuilderService {
           return
         }
         this.pageBuilderStateStore.setIsSaving(true)
-        this.saveDomComponentsToLocalStorage()
+        this.saveOrThrow()
         await this.addListenersToEditableElements()
         await sleep(400)
       } catch (err) {
@@ -2670,14 +2679,68 @@ export class PageBuilderService {
     await this.syncDomToStoreOnly()
 
     this.pageBuilderStateStore.setIsSaving(true)
-    if (!doNoClearHTML) {
-      this.clearHtmlSelection()
+    try {
+      if (!doNoClearHTML) {
+        this.clearHtmlSelection()
+      }
+      this.startEditing()
+      this.saveOrThrow()
+    } finally {
+      await this.refreshListeners()
+      await sleep(300)
+      this.pageBuilderStateStore.setIsSaving(false)
     }
-    this.startEditing()
-    this.saveDomComponentsToLocalStorage()
-    await this.refreshListeners()
-    await sleep(300)
-    this.pageBuilderStateStore.setIsSaving(false)
+  }
+
+  /** Whether getSavedPageHtml() returns the latest page although it could not be stored. */
+  public hasUnstoredDraft(): boolean {
+    return (
+      this.unstoredDraft !== null && this.unstoredDraft.key === this.getLocalStorageItemName.value
+    )
+  }
+
+  private readDraftJson(): string | null {
+    const key = this.getLocalStorageItemName.value
+    if (!key) return null
+    return this.unstoredDraft?.key === key ? this.unstoredDraft.json : localStorage.getItem(key)
+  }
+
+  /** True when the local draft holds other content than the page now on the canvas. */
+  private localDraftDiffersFromCanvas(): boolean {
+    const pagebuilder = this.getBuilderCanvasElement()
+    const raw = this.readDraftJson()
+    if (!pagebuilder || !raw) return Boolean(raw)
+    try {
+      const draft = JSON.parse(raw)
+      const components = this.collectComponentsToSave(pagebuilder)
+      // The canvas can carry the host's default font class on top of the settings that
+      // were published, so the page is also unchanged when it matches those.
+      const published = {
+        ...this.originalPageSettings,
+        classes: this.originalPageSettings?.classes ?? '',
+        style: this.convertStyleObjectToString(this.originalPageSettings?.style ?? ''),
+      }
+      const onCanvas = this.buildPageSettingsForPersistence(pagebuilder as HTMLElement)
+      return ![published, onCanvas].some((pageSettings) =>
+        LocalStorageManager.hasSameUndoPayload(draft, { components, pageSettings }),
+      )
+    } catch {
+      return true
+    }
+  }
+
+  private collectComponentsToSave(pagebuilder: Element): { html_code: string; title: string }[] {
+    return this.getPersistableSections(pagebuilder).map((section) => {
+      const sanitizedSection = this.cloneAndRemoveSelectionAttributes(section)
+      sanitizedSection.removeAttribute('data-componentid')
+      if (!sanitizedSection.getAttribute('data-component-title')) {
+        sanitizedSection.setAttribute('data-component-title', 'Untitled Component')
+      }
+      return {
+        html_code: sanitizedSection.outerHTML,
+        title: sanitizedSection.getAttribute('data-component-title') || 'Untitled Component',
+      }
+    })
   }
 
   /**
@@ -4123,13 +4186,21 @@ export class PageBuilderService {
    * then save after the editor flag/host attributes are cleared.
    * @private
    */
-  private saveDomComponentsToLocalStorage() {
+  /** Saves the canvas and throws when the browser could not store it. */
+  private saveOrThrow(): void {
+    if (!this.saveDomComponentsToLocalStorage()) {
+      throw new Error('Page Builder: the browser storage is full, the page could not be saved.')
+    }
+  }
+
+  /** @returns false when the page could not be stored (it is then kept in memory). */
+  private saveDomComponentsToLocalStorage(): boolean {
     if (this.isInlineTipTapActive()) {
       this.debugLog('warn', 'saveDomComponentsToLocalStorage(): blocked — TipTap active', {
         flag: this.pageBuilderStateStore.getInlineTipTapEditor,
         hasHost: this.hasInlineTipTapElement(),
       })
-      return
+      return true
     }
 
     // IMPORTANT: Do not continuously recompute the storage key while editing.
@@ -4150,7 +4221,7 @@ export class PageBuilderService {
       this.debugLog('warn', 'saveDomComponentsToLocalStorage(): no #pagebuilder in DOM', {
         key: resolvedKey,
       })
-      return
+      return true
     }
 
     const hoveredElement = pagebuilder.querySelector('[hovered]')
@@ -4158,23 +4229,7 @@ export class PageBuilderService {
       hoveredElement.removeAttribute('hovered')
     }
 
-    const componentsToSave: { html_code: string; title: string }[] = []
-
-    const persistableSections = this.getPersistableSections(pagebuilder)
-    persistableSections.forEach((section) => {
-      const sanitizedSection = this.cloneAndRemoveSelectionAttributes(section as HTMLElement)
-
-      // Remove the data-componentid attribute
-      sanitizedSection.removeAttribute('data-componentid')
-      if (!sanitizedSection.getAttribute('data-component-title')) {
-        sanitizedSection.setAttribute('data-component-title', 'Untitled Component')
-      }
-
-      componentsToSave.push({
-        html_code: sanitizedSection.outerHTML,
-        title: sanitizedSection.getAttribute('data-component-title') || 'Untitled Component',
-      })
-    })
+    const componentsToSave = this.collectComponentsToSave(pagebuilder)
     this.debugLog('warn', 'saveDomComponentsToLocalStorage(): collected sections', {
       key: resolvedKey,
       sections: componentsToSave.length,
@@ -4231,15 +4286,12 @@ export class PageBuilderService {
       // detected a structural diff, but that can miss TipTap edits due to
       // sanitization/normalization differences. History deduping below still
       // prevents redundant undo states.
-      try {
-        localStorage.setItem(baseKey, JSON.stringify(dataToSave))
-      } catch (err) {
-        this.debugLog('error', 'saveDomComponentsToLocalStorage(): localStorage.setItem failed', {
-          baseKey,
-          err,
-        })
-        return
+      const json = JSON.stringify(dataToSave)
+      if (!LocalStorageManager.setItemMakingRoom(baseKey, json)) {
+        this.unstoredDraft = { key: baseKey, json }
+        return false
       }
+      this.unstoredDraft = null
 
       if (currentDataRaw) {
         const currentData = JSON.parse(currentDataRaw) as {
@@ -4280,7 +4332,7 @@ export class PageBuilderService {
           })
           this.pageBuilderStateStore.setHistoryIndex(history.length - 1)
           this.pageBuilderStateStore.setHistoryLength(history.length)
-          return
+          return true
         }
 
         this.debugLog('warn', 'saveDomComponentsToLocalStorage(): no undo changes', {
@@ -4291,6 +4343,7 @@ export class PageBuilderService {
         })
       }
     }
+    return true
   }
   /**
    * Removes the current page's components from local storage.
@@ -4304,6 +4357,7 @@ export class PageBuilderService {
     const key = this.getLocalStorageItemName.value
     if (key) {
       localStorage.removeItem(key)
+      this.unstoredDraft = null
     }
   }
 
@@ -4332,6 +4386,13 @@ export class PageBuilderService {
     }
 
     await this.removeCurrentComponentsFromLocalStorage()
+    if (!preservePageSettings) {
+      // The page is submitted: its undo steps would only fill up the browser storage.
+      const historyBaseKey = this.getHistoryBaseKey()
+      if (historyBaseKey) LocalStorageManager.clearHistory(historyBaseKey)
+      this.pageBuilderStateStore.setHistoryIndex(-1)
+      this.pageBuilderStateStore.setHistoryLength(0)
+    }
     this.deleteAllComponentsFromDOM()
     this.pageBuilderStateStore.setComponents([])
 
@@ -4624,6 +4685,12 @@ export class PageBuilderService {
   deleteOldPageBuilderLocalStorage(): void {
     const config = this.pageBuilderStateStore.getPageBuilderConfig
     const formType = config && config.updateOrCreate && config.updateOrCreate.formType
+    const currentKey = this.getLocalStorageItemName.value
+
+    LocalStorageManager.deleteStaleHistories(
+      new Date(Date.now() - 14 * 24 * 60 * 60 * 1000),
+      currentKey,
+    )
 
     if (formType === 'update') {
       let oldCountLocalStorages = 0
@@ -4632,11 +4699,10 @@ export class PageBuilderService {
       // const pastTime = new Date(Date.now() - 1 * 60 * 1000) // 1 minute
       const pastTime = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000) // 2 weeks
 
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i)
-
-        if (!key) continue
+      for (const key of Object.keys(localStorage)) {
         if (!key.startsWith('page-builder-update-resource-')) continue
+        // The page that is open now may still be offered as "Continue where I left off".
+        if (key === currentKey) continue
 
         try {
           const storeComponents = localStorage.getItem(key)
@@ -4798,7 +4864,7 @@ export class PageBuilderService {
     const key = this.getLocalStorageItemName.value
     if (!key) return false
 
-    const raw = localStorage.getItem(key)
+    const raw = this.readDraftJson()
     if (!raw) return false
 
     const parsed = JSON.parse(raw)
@@ -5554,7 +5620,11 @@ export class PageBuilderService {
 
       const components = this.pageBuilderStateStore.getComponents || []
       let nextComponents: ComponentObject[]
-      if (method === 'insert' && typeof placeCompAtLocation === 'number' && placeCompAtLocation >= 0) {
+      if (
+        method === 'insert' &&
+        typeof placeCompAtLocation === 'number' &&
+        placeCompAtLocation >= 0
+      ) {
         nextComponents = [
           ...components.slice(0, placeCompAtLocation),
           ...cloned,

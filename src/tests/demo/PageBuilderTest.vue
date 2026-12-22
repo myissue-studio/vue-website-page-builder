@@ -20,14 +20,24 @@ const highlightThemeTrigger = ref(false)
 
 const defaultPreset = DEMO_THEME_PACKS[0]
 
+// The demo has no backend: the published page is kept in this browser and opens again next time.
+const PUBLISHED_PAGE_KEY = 'demo-published-page'
+
 const demoPost = computed(() => ({
   id: 1,
   title: 'mybuilder.dev Demo',
-  content: translateThemePlaceholderText(getDemoPageHtml(), translate),
+  content:
+    localStorage.getItem(PUBLISHED_PAGE_KEY) ||
+    translateThemePlaceholderText(getDemoPageHtml(), translate),
 }))
 
 const publishPageBuilder = function () {
   const latestHtml = pageBuilderService.getSavedPageHtml()
+  try {
+    if (latestHtml) localStorage.setItem(PUBLISHED_PAGE_KEY, latestHtml)
+  } catch (err) {
+    console.error('The browser storage is full, the demo page was not kept.', err)
+  }
   console.info('Full page HTML ready for backend submission:', latestHtml)
 }
 

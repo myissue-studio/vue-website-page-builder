@@ -184,13 +184,21 @@ const acceptClosePageBuilder = function () {
 }
 const closePublish = async function () {
   pageBuilderStateStore.setIsLoadingGlobal(true)
+  let isReady = true
   try {
     await pageBuilderService.handleManualSave()
-    showToast(translate('Page saved successfully'), 'success')
-  } catch {
-    showToast(translate('Could not save page'), 'error')
+  } catch (err) {
+    console.error(err)
+    // Full browser storage: the latest page is still in memory, so it can be published.
+    isReady = pageBuilderService.hasUnstoredDraft()
   }
   pageBuilderStateStore.setIsLoadingGlobal(false)
+  if (!isReady) {
+    // Never hand over an older page as if it was the published one.
+    showToast(translate('Could not save page'), 'error')
+    return
+  }
+  showToast(translate('Page saved successfully'), 'success')
   emit('handlePublishPageBuilder')
 }
 
@@ -210,6 +218,37 @@ const closeAddComponentModal = () => {
 provide('closeAddComponentModal', closeAddComponentModal)
 
 const languageSelction = ref('en')
+
+const languageSettings = computed(() => getPageBuilderConfig.value?.userSettings?.language ?? null)
+
+const showLanguageSelect = computed(
+  () => Boolean(languageSettings.value) && !languageSettings.value?.disableLanguageDropDown,
+)
+
+const selectableLanguages = computed(() => {
+  const enabled = languageSettings.value?.enable
+  const available = pageBuilderService.availableLanguage()
+  return Array.isArray(enabled) && enabled.length > 0
+    ? available.filter((lang) => enabled.includes(lang))
+    : available
+})
+
+/** The language's own name, such as "Dansk" for "da". */
+function languageName(lang: string): string {
+  try {
+    const name = new Intl.DisplayNames([lang], { type: 'language' }).of(lang) ?? lang
+    return name.charAt(0).toLocaleUpperCase(lang) + name.slice(1)
+  } catch {
+    return lang
+  }
+}
+
+/** A click on the empty part of the top bar deselects, like a click beside the page. */
+async function clearSelectionOnNavbarClick(event: MouseEvent): Promise<void> {
+  const target = event.target as Element
+  if (target.closest('button, select, label, .pbx-custom-dropdown')) return
+  await pageBuilderService.clearHtmlSelection()
+}
 
 let isInitializingLang = true
 const isLoadingLang = ref(false)
@@ -877,6 +916,18 @@ const ensureBuilderInitialized = function () {
 }
 
 const pbxBuilderWrapper = ref<HTMLElement | null>(null)
+const builderRoot = ref<HTMLElement | null>(null)
+let builderRootObserver: ResizeObserver | null = null
+
+/** On phones the builder scrolls sideways; the top bar needs the width that is really visible. */
+function observeVisibleWidth(): void {
+  const root = builderRoot.value
+  if (!root || typeof ResizeObserver === 'undefined') return
+  builderRootObserver = new ResizeObserver(() => {
+    root.style.setProperty('--pbx-builder-visible-width', `${root.clientWidth}px`)
+  })
+  builderRootObserver.observe(root)
+}
 const pageBuilderCanvas = ref<HTMLElement | null>(null)
 const editToolbarPinned = ref(false)
 let panelPositionRaf = 0
@@ -1134,6 +1185,8 @@ const recomputeShowGlobalLoader = function () {
 }
 
 onMounted(async () => {
+  observeVisibleWidth()
+
   const needsDeferredMount = pageBuilderService.shouldCompleteBuilderMountOnMount(
     pageBuilderCanvas.value ?? undefined,
   )
@@ -1215,6 +1268,8 @@ onBeforeUnmount(() => {
   pageBuilderService.flushPendingEditsToLocalStorage()
   pageBuilderService.markCanvasUnmountedForNextMount()
   cancelAnimationFrame(panelPositionRaf)
+  builderRootObserver?.disconnect()
+  builderRootObserver = null
   panelPositionObserver?.disconnect()
   panelPositionObserver = null
   pbxBuilderWrapper.value?.removeEventListener('scroll', handleBuilderContainerScroll)
@@ -1231,6 +1286,7 @@ onBeforeUnmount(() => {
 <template>
   <component :is="'style'" v-if="customFontStylesCss">{{ customFontStylesCss }}</component>
   <div
+    ref="builderRoot"
     class="lg:pbx-min-w-full lg:pbx-max-w-full lg:pbx-w-full pbx-mx-auto pbx-flex pbx-flex-col pbx-font-sans pbx-text-black pbx-border-solid pbx-border pbx-border-gray-400 pbx-inset-x-0 pbx-z-10 pbx-bg-white pbx-overflow-x-auto pbx-h-full"
   >
     <GlobalLoader v-if="showGlobalLoader"></GlobalLoader>
@@ -1353,142 +1409,24 @@ onBeforeUnmount(() => {
       <main></main>
     </ConfirmActionModal>
 
-    <div
-      id="pagebuilder-navbar"
-      class="lg:pbx-min-w-full lg:pbx-max-w-full lg:pbx-w-full pbx-min-w-[64rem] pbx-max-w-[64rem] pbx-w-[64rem] pbx-flex-1 pbx-flex pbx-items-center pbx-font-sans"
-      @click.self="
-        async () => {
-          await pageBuilderService.clearHtmlSelection()
-        }
-      "
-    >
-      <template
-        v-if="
-          getPageBuilderConfig &&
-          getPageBuilderConfig.pageBuilderLogo &&
-          getPageBuilderConfig.pageBuilderLogo.src
-        "
-      >
-        <!-- Logo # start -->
-        <div
-          @click.self="
-            async () => {
-              await pageBuilderService.clearHtmlSelection()
-            }
-          "
-          class="pbx-navbarGroup pbx-flex pbx-justify-start pbx-items-center pbx-py-1 lg:pbx-ml-2 pbx-ml-1"
-        >
-          <img class="pbx-h-4" :src="getPageBuilderConfig.pageBuilderLogo.src" alt="Logo" />
+    <div id="pagebuilder-navbar" @click="clearSelectionOnNavbarClick">
+      <div class="pbx-navbarInner">
+        <!-- Logo, undo, history, redo -->
+        <div class="pbx-navbarStart">
+          <img
+            v-if="getPageBuilderConfig?.pageBuilderLogo?.src"
+            class="pbx-navbarLogo"
+            :src="getPageBuilderConfig.pageBuilderLogo.src"
+            alt="Logo"
+          />
+          <UndoRedo ref="undoRedoRef" @toolbar-hide-request="hideToolbar"></UndoRedo>
         </div>
-      </template>
-      <!-- Logo # end -->
 
-      <UndoRedo ref="undoRedoRef" @toolbar-hide-request="hideToolbar"></UndoRedo>
-
-      <div
-        @click.self="
-          async () => {
-            await pageBuilderService.clearHtmlSelection()
-          }
-        "
-        class="pbx-navbarGroup pbx-flex-1 pbx-flex pbx-justify-center pbx-items-center pbx-py-1 pbx-w-full"
-      >
-        <div class="pbx-navbarGroup__cluster pbx-flex pbx-items-center pbx-justify-center">
-          <!-- Save Start -->
-          <button
-            class="pbx-mySecondaryButton pbx-navbarUtilityButton pbx-h-5 pbx-flex pbx-gap-1.5 pbx-mr-2"
-            @click.stop="
-              async () => {
-                await pageBuilderService.clearHtmlSelection()
-                await savePageWithToast()
-              }
-            "
-            type="button"
-            :disabled="getIsSaving"
-            :aria-label="translate('Save')"
-            :title="`${translate('Save')} (Ctrl+S)`"
-          >
-            <div
-              v-if="!getIsSaving"
-              class="pbx-h-8 pbx-w-8 pbx-cursor-pointer pbx-rounded-full pbx-flex pbx-items-center pbx-justify-center"
-            >
-              <span class="material-symbols-outlined pbx-text-lg" aria-hidden="true">save</span>
-            </div>
-            <div
-              v-if="getIsSaving"
-              class="pbx-h-8 pbx-w-8 pbx-cursor-pointer pbx-rounded-full pbx-flex pbx-items-center pbx-justify-center"
-              aria-hidden="true"
-            >
-              <span class="material-symbols-outlined pbx-animate-spin">refresh</span>
-            </div>
-            <div>{{ translate('Save') }}</div>
-          </button>
-          <!-- Save End -->
-
-          <!-- Restore Start -->
-          <template
-            v-if="
-              getPageBuilderConfig &&
-              getPageBuilderConfig.updateOrCreate &&
-              getPageBuilderConfig.updateOrCreate.formType === 'update'
-            "
-          >
-            <button
-              class="pbx-mySecondaryButton pbx-navbarUtilityButton pbx-h-5 pbx-flex pbx-gap-1.5 lg:pbx-mr-2 pbx-mr-2"
-              @click.stop="
-                async () => {
-                  await pageBuilderService.clearHtmlSelection()
-                  await handleRestoreOriginalContent()
-                }
-              "
-              type="button"
-              :disabled="getIsRestoring"
-              :aria-label="translate('Reset Page')"
-            >
-              <div
-                v-if="!getIsRestoring"
-                class="pbx-h-8 pbx-w-8 pbx-cursor-pointer pbx-rounded-full pbx-flex pbx-items-center pbx-justify-center"
-              >
-                <span class="material-symbols-outlined pbx-text-lg"> settings_backup_restore </span>
-              </div>
-              <div
-                v-if="getIsRestoring"
-                class="pbx-h-8 pbx-w-8 pbx-cursor-pointer pbx-rounded-full pbx-flex pbx-items-center pbx-justify-center"
-                aria-hidden="true"
-              >
-                <span class="material-symbols-outlined pbx-animate-spin">refresh</span>
-              </div>
-              <div class="lg:pbx-block pbx-hidden">
-                <span> {{ translate('Reset Page') }} </span>
-              </div>
-              <div class="lg:pbx-hidden pbx-block">
-                <span> {{ translate('Reset') }} </span>
-              </div>
-            </button>
-          </template>
-          <!-- Restore End -->
-        </div>
-      </div>
-
-      <div
-        @click.self="
-          async () => {
-            await pageBuilderService.clearHtmlSelection()
-          }
-        "
-        class="pbx-navbarGroup pbx-flex-1 pbx-flex pbx-justify-center pbx-items-center pbx-py-1 pbx-w-full"
-      >
-        <div
-          @click.self="
-            async () => {
-              await pageBuilderService.clearHtmlSelection()
-            }
-          "
-          class="pbx-navbarGroup__cluster pbx-flex pbx-items-center pbx-justify-center"
-        >
+        <!-- Add to the page and preview it -->
+        <div class="pbx-navbarCluster pbx-navbarCenter">
           <button
             type="button"
-            class="pbx-mySecondaryButton pbx-navbarUtilityButton pbx-h-5 pbx-flex pbx-items-center pbx-justify-center pbx-gap-1.5 pbx-mr-2 pbx-font-sans"
+            class="pbx-navbarUtilityButton"
             :aria-label="translate('Add components')"
             :title="translate('Add components')"
             @click="
@@ -1498,49 +1436,117 @@ onBeforeUnmount(() => {
               }
             "
           >
-            <span
-              class="pbx-h-8 pbx-w-8 pbx-cursor-pointer pbx-rounded-full pbx-flex pbx-items-center pbx-justify-center"
-            >
-              <LayersIcon />
-            </span>
-            <span class="lg:pbx-block pbx-hidden">
-              {{ translate('Add') }}
-            </span>
+            <LayersIcon />
+            <span class="pbx-navbarLabel">{{ translate('Add') }}</span>
           </button>
           <button
             v-if="showProductsFeature"
             type="button"
-            class="pbx-mySecondaryButton pbx-navbarUtilityButton pbx-h-5 pbx-flex pbx-items-center pbx-justify-center pbx-gap-1.5 pbx-mr-2 pbx-font-sans"
+            class="pbx-navbarUtilityButton"
             :aria-label="translate('Add products')"
             :title="translate('Add products')"
             @click="toggleProductLibraryModal"
           >
-            <span
-              class="pbx-h-8 pbx-w-8 pbx-cursor-pointer pbx-rounded-full pbx-flex pbx-items-center pbx-justify-center"
-            >
-              <ShoppingIcon />
-            </span>
-            <span class="lg:pbx-block pbx-hidden">
-              {{ translate('Products') }}
-            </span>
+            <ShoppingIcon />
+            <span class="pbx-navbarLabel">{{ translate('Products') }}</span>
           </button>
           <button
             ref="previewMenuTriggerRef"
             type="button"
-            class="pbx-mySecondaryButton pbx-navbarUtilityButton pbx-h-5 pbx-flex pbx-items-center pbx-justify-center pbx-gap-1.5 pbx-mr-2 pbx-font-sans"
+            class="pbx-navbarUtilityButton"
             :aria-label="translate('Preview')"
             :title="translate('Preview')"
+            aria-haspopup="menu"
             :aria-expanded="previewMenuOpen"
             @click="previewMenuOpen = !previewMenuOpen"
           >
-            <span
-              class="pbx-h-8 pbx-w-8 pbx-cursor-pointer pbx-rounded-full pbx-flex pbx-items-center pbx-justify-center"
+            <PreviewDesktopIcon />
+            <span class="pbx-navbarLabel">{{ translate('Preview') }}</span>
+          </button>
+        </div>
+
+        <!-- Save, reset, language, user, publish, close -->
+        <div class="pbx-navbarEnd">
+          <div class="pbx-navbarCluster">
+            <button
+              type="button"
+              class="pbx-navbarUtilityButton"
+              :disabled="getIsSaving"
+              :aria-label="translate('Save')"
+              :title="`${translate('Save')} (Ctrl+S)`"
+              @click.stop="
+                async () => {
+                  await pageBuilderService.clearHtmlSelection()
+                  await savePageWithToast()
+                }
+              "
             >
-              <PreviewDesktopIcon />
-            </span>
-            <span class="lg:pbx-block pbx-hidden">
-              {{ translate('Preview') }}
-            </span>
+              <span
+                class="material-symbols-outlined"
+                :class="{ 'pbx-animate-spin': getIsSaving }"
+                aria-hidden="true"
+                >{{ getIsSaving ? 'refresh' : 'save' }}</span
+              >
+              <span class="pbx-navbarLabel">{{ translate('Save') }}</span>
+            </button>
+            <button
+              v-if="getPageBuilderConfig?.updateOrCreate?.formType === 'update'"
+              type="button"
+              class="pbx-navbarUtilityButton"
+              :disabled="getIsRestoring"
+              :aria-label="translate('Reset Page')"
+              :title="translate('Reset Page')"
+              @click.stop="
+                async () => {
+                  await pageBuilderService.clearHtmlSelection()
+                  await handleRestoreOriginalContent()
+                }
+              "
+            >
+              <span
+                class="material-symbols-outlined"
+                :class="{ 'pbx-animate-spin': getIsRestoring }"
+                aria-hidden="true"
+                >{{ getIsRestoring ? 'refresh' : 'settings_backup_restore' }}</span
+              >
+              <span class="pbx-navbarLabel">{{ translate('Reset') }}</span>
+            </button>
+          </div>
+
+          <template v-if="showLanguageSelect">
+            <label for="pbx-lang" class="pbx-sr-only">{{ translate('Language') }}</label>
+            <select id="pbx-lang" v-model="languageSelction" class="pbx-navbarSelect">
+              <option v-for="lang in selectableLanguages" :key="lang" :value="lang">
+                {{ languageName(lang) }}
+              </option>
+            </select>
+          </template>
+
+          <ToolbarOption></ToolbarOption>
+
+          <button
+            v-if="showPublishButton"
+            type="button"
+            class="pbx-editChromeButton pbx-navbarPublish"
+            @click="closePublish"
+          >
+            {{ translate('Publish') }}
+          </button>
+
+          <button
+            v-if="showCloseButton"
+            type="button"
+            class="pbx-navbarIconButton pbx-navbarClose"
+            :aria-label="translate('Close')"
+            :title="translate('Close')"
+            @click="
+              async () => {
+                closePageBuilder()
+                await pageBuilderService.clearHtmlSelection()
+              }
+            "
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
           </button>
         </div>
       </div>
@@ -1598,129 +1604,6 @@ onBeforeUnmount(() => {
           </div>
         </transition>
       </Teleport>
-
-      <div
-        @click.self="
-          async () => {
-            await pageBuilderService.clearHtmlSelection()
-          }
-        "
-        class="pbx-navbarGroup pbx-navbarGroup--end pbx-flex-1 pbx-flex gap-2 pbx-items-center pbx-justify-end"
-      >
-        <!-- Options # Start -->
-        <div
-          @click.self="
-            async () => {
-              await pageBuilderService.clearHtmlSelection()
-            }
-          "
-          class="pbx-flex pbx-items-center pbx-py-1 pbx-w-full"
-          :class="[showCloseButton ? 'pbx-justify-between' : 'pbx-justify-end']"
-        >
-          <ToolbarOption></ToolbarOption>
-        </div>
-        <!-- Options # Start -->
-
-        <!-- Publish buttons start -->
-        <template v-if="showPublishButton">
-          <div class="pbx-flex-1 pbx-ml-2">
-            <button
-              class="pbx-editChromeButton"
-              @click="
-                async () => {
-                  closePublish()
-                }
-              "
-            >
-              {{ translate('Publish') }}
-            </button>
-          </div>
-        </template>
-        <!-- Publish buttons end -->
-
-        <template
-          v-if="
-            pageBuilderService &&
-            getPageBuilderConfig &&
-            getPageBuilderConfig.userSettings &&
-            getPageBuilderConfig.userSettings.language &&
-            !(getPageBuilderConfig.userSettings.language as Record<string, unknown>)
-              ?.disableLanguageDropDown
-          "
-        >
-          <template
-            v-if="
-              getPageBuilderConfig &&
-              getPageBuilderConfig.userSettings &&
-              getPageBuilderConfig.userSettings.language
-            "
-          >
-            <div
-              class="pbx-flex-1 pbx-flex pbx-justify-end pbx-items-center pbx-ml-2 lg:pbx-mr-4 pbx-mr-2"
-            >
-              <label for="pbx-lang" class="pbx-sr-only">{{ translate('Language') }}</label>
-              <select
-                id="pbx-lang"
-                class="pbx-myPrimarySelect pbx-min-w-20"
-                v-model="languageSelction"
-              >
-                <template
-                  v-if="
-                    Array.isArray(getPageBuilderConfig.userSettings.language.enable) &&
-                    getPageBuilderConfig.userSettings.language.enable.length >= 1
-                  "
-                >
-                  <option
-                    v-for="lang in pageBuilderService
-                      .availableLanguage()
-                      .filter(
-                        (l) =>
-                          getPageBuilderConfig?.userSettings?.language?.enable?.includes(l) ??
-                          false,
-                      )"
-                    :key="lang"
-                    :value="lang"
-                  >
-                    {{ lang }}
-                  </option>
-                </template>
-                <template
-                  v-if="
-                    !getPageBuilderConfig.userSettings.language.enable ||
-                    (Array.isArray(getPageBuilderConfig.userSettings.language.enable) &&
-                      getPageBuilderConfig.userSettings.language.enable.length === 0)
-                  "
-                >
-                  <option
-                    v-for="lang in pageBuilderService.availableLanguage()"
-                    :key="lang"
-                    :value="lang"
-                  >
-                    {{ lang }}
-                  </option>
-                </template>
-              </select>
-            </div>
-          </template>
-        </template>
-        <template v-if="showCloseButton">
-          <div class="pbx-flex-1 pbx-ml-2 pbx-mr-2">
-            <button
-              type="button"
-              class="pbx-h-8 pbx-w-8 pbx-flex-end pbx-cursor-pointer pbx-rounded-lg pbx-flex pbx-items-center pbx-border-none pbx-justify-center pbx-bg-transparent pbx-aspect-square pbx-text-myPrimaryDarkGrayColor hover:pbx-bg-black/[0.06] focus-visible:pbx-ring-0"
-              :aria-label="translate('Close Page Builder')"
-              @click="
-                async () => {
-                  closePageBuilder()
-                  await pageBuilderService.clearHtmlSelection()
-                }
-              "
-            >
-              <span class="material-symbols-outlined" aria-hidden="true"> close </span>
-            </button>
-          </div>
-        </template>
-      </div>
     </div>
     <!-- Top Layout Save And Reset Area - End -->
 

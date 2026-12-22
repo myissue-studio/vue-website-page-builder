@@ -1671,218 +1671,276 @@
 #pagebuilder-navbar {
   position: relative;
   z-index: 60;
-  min-height: 3.25rem;
-  padding: 0 1rem;
-  margin-bottom: 0;
-  gap: 0 0.5rem;
-  justify-content: flex-start !important;
+  flex: 0 0 auto;
+  min-width: 100%;
+  font-family: inherit;
   background: rgba(255, 255, 255, 0.78);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-  box-shadow: none;
 }
 
-/* Stop equal-width columns — let groups size to content */
-#pagebuilder-navbar > .pbx-flex-1 {
-  flex: 0 0 auto !important;
-  width: auto !important;
+/* Three zones: history left, building tools in the middle, save and publish right */
+#pagebuilder-navbar .pbx-navbarInner {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0 1rem;
 }
 
-#pagebuilder-navbar > .pbx-flex-1.pbx-flex.gap-2,
-#pagebuilder-navbar > .pbx-navbarGroup--end {
-  margin-left: auto;
+#pagebuilder-navbar .pbx-navbarStart,
+#pagebuilder-navbar .pbx-navbarEnd {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
 }
 
-/* Soft spacing between toolbar groups (no hard divider lines) */
-#pagebuilder-navbar > .pbx-navbarGroup + .pbx-navbarGroup {
-  margin-left: 0.25rem;
+/* The history list is placed from the start of the bar, not from its small button */
+#pagebuilder-navbar .pbx-navbarStart {
+  position: relative;
 }
 
-/* Segmented clusters (Save/Reset, Add/Preview, Undo/History) */
-#pagebuilder-navbar .pbx-navbarGroup__cluster {
+#pagebuilder-navbar .pbx-navbarStart .pbx-custom-dropdown {
+  position: static;
+}
+
+#pagebuilder-navbar .pbx-navbarEnd {
+  justify-content: flex-end;
+  gap: 0.625rem;
+}
+
+#pagebuilder-navbar .pbx-navbarLogo {
+  height: 1.25rem;
+  width: auto;
+  max-width: 9rem;
+  object-fit: contain;
+  opacity: 0.92;
+}
+
+/* Buttons that belong together share one soft background */
+#pagebuilder-navbar .pbx-navbarCluster {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: 0.125rem;
   padding: 0.1875rem;
   background: rgba(0, 0, 0, 0.035);
-  border: none;
   border-radius: 0.625rem;
 }
 
-#pagebuilder-navbar .pbx-navbarGroup__cluster .pbx-navbarUtilityButton {
-  margin-right: 0 !important;
-}
-
-#pagebuilder-navbar .pbx-navbarGroup--end {
-  gap: 0.5rem !important;
-}
-
-#pagebuilder-navbar .pbx-navbarGroup--end > div {
-  flex: 0 0 auto !important;
-  width: auto !important;
-  margin-left: 0 !important;
-  margin-right: 0 !important;
-}
-
-#pagebuilder-navbar .pbx-navbarGroup--end > div + div {
-  margin-left: 0.25rem;
-}
-
-#pagebuilder-navbar > .pbx-flex-1.pbx-gap-1,
-#pagebuilder-navbar > .pbx-navbarGroup.pbx-gap-1 {
-  flex: 0 0 auto !important;
-  width: auto !important;
-  padding: 0.1875rem;
-  gap: 0.125rem !important;
-  background: rgba(0, 0, 0, 0.035);
-  border: none;
-  border-radius: 0.625rem;
-}
-
+#pagebuilder-navbar .pbx-navbarUtilityButton,
+#pagebuilder-navbar .pbx-navbarIconButton,
+#pagebuilder-navbar .pbx-navbarCluster .pbx-h-8.pbx-w-8,
 #pagebuilder-navbar .pbx-history-trigger {
-  min-height: 1.875rem !important;
-  height: 1.875rem !important;
-  padding-left: 0.5rem !important;
-  padding-right: 0.5rem !important;
-  border: none !important;
-  border-radius: 0.5rem !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  color: #1d1d1f !important;
-}
-
-#pagebuilder-navbar .pbx-history-trigger:hover:not(:disabled) {
-  background: rgba(0, 0, 0, 0.06) !important;
-}
-
-/* Ghost utility actions (Save, Add, Preview, …) */
-#pagebuilder-navbar .pbx-navbarUtilityButton {
-  min-height: 1.875rem !important;
-  padding: 0.3125rem 0.625rem !important;
-  gap: 0.375rem !important;
-  border-radius: 0.5rem !important;
-  border: none !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  color: #1d1d1f !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  width: auto;
+  min-width: 1.875rem;
+  height: 1.875rem;
+  min-height: 0;
+  padding: 0 0.625rem;
+  border: none;
+  border-radius: 0.5rem;
+  background: transparent;
+  box-shadow: none;
+  color: #1d1d1f;
   font-size: 0.8125rem;
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1.25rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
 }
 
-#pagebuilder-navbar .pbx-navbarUtilityButton:hover:not(:disabled) {
-  background: rgba(0, 0, 0, 0.06) !important;
-  color: #000000 !important;
+#pagebuilder-navbar .pbx-navbarIconButton,
+#pagebuilder-navbar .pbx-navbarCluster .pbx-h-8.pbx-w-8 {
+  width: 1.875rem;
+  padding: 0;
 }
 
-#pagebuilder-navbar .pbx-navbarUtilityButton:disabled {
-  opacity: 0.4;
+#pagebuilder-navbar .pbx-history-trigger {
+  padding: 0 0.5rem;
+}
+
+#pagebuilder-navbar .pbx-navbarUtilityButton:hover:not(:disabled),
+#pagebuilder-navbar .pbx-navbarUtilityButton[aria-expanded='true'],
+#pagebuilder-navbar .pbx-navbarIconButton:hover,
+#pagebuilder-navbar .pbx-navbarCluster .pbx-h-8.pbx-w-8:hover:not(:disabled),
+#pagebuilder-navbar .pbx-history-trigger:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.06);
+  color: #000000;
+}
+
+#pagebuilder-navbar .pbx-navbarCluster button:disabled {
+  opacity: 0.3;
   cursor: not-allowed;
 }
 
-#pagebuilder-navbar .pbx-navbarUtilityButton .pbx-h-8.pbx-w-8 {
-  width: 1.125rem !important;
-  min-width: 1.125rem !important;
-  height: 1.125rem !important;
-  min-height: 1.125rem !important;
-  background: transparent !important;
-  border: none !important;
-  border-radius: 0 !important;
-}
-
-#pagebuilder-navbar .pbx-navbarUtilityButton .material-symbols-outlined,
 #pagebuilder-navbar .pbx-navbarUtilityButton svg,
-#pagebuilder-navbar .pbx-navbarUtilityButton .pbx-animate-spin {
+#pagebuilder-navbar .material-symbols-outlined {
+  flex: 0 0 auto;
   width: 1.125rem;
   height: 1.125rem;
   font-size: 1.125rem;
   line-height: 1.125rem;
 }
 
-#pagebuilder-navbar .pbx-mySecondaryButton .material-symbols-outlined,
-#pagebuilder-navbar .pbx-h-8 .material-symbols-outlined,
-#pagebuilder-navbar .pbx-w-8 .material-symbols-outlined {
-  font-size: 1.125rem;
-  line-height: 1.125rem;
+/* The history panel opens from the bar but keeps its own icon sizes */
+#pagebuilder-navbar .pbx-custom-dropdown__menu .material-symbols-outlined {
+  width: auto;
+  height: auto;
 }
 
-/* Icon-only controls (undo/redo/close) — quiet, no loud fills */
-#pagebuilder-navbar button.pbx-h-8.pbx-w-8,
-#pagebuilder-navbar button.pbx-h-10.pbx-w-10 {
-  width: 1.875rem !important;
-  min-width: 1.875rem !important;
-  height: 1.875rem !important;
-  min-height: 1.875rem !important;
-  border-radius: 0.5rem !important;
-  border: none !important;
-  background: transparent !important;
-  color: #1d1d1f !important;
-  box-shadow: none !important;
-}
-
-#pagebuilder-navbar button.pbx-h-8.pbx-w-8:hover:not(:disabled),
-#pagebuilder-navbar button.pbx-h-10.pbx-w-10:hover:not(:disabled) {
-  background: rgba(0, 0, 0, 0.06) !important;
-  color: #000000 !important;
-}
-
-#pagebuilder-navbar button.pbx-h-8.pbx-w-8:disabled,
-#pagebuilder-navbar button.pbx-h-10.pbx-w-10:disabled {
-  opacity: 0.28;
-  cursor: not-allowed;
-}
-
-#pagebuilder-navbar .pbx-myPrimaryButton,
-#pagebuilder-navbar .pbx-editChromeButton {
-  min-height: 1.875rem !important;
-  padding: 0.375rem 1rem !important;
-  border-radius: 980px !important;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  box-shadow: none !important;
-}
-
-#pagebuilder-navbar .pbx-myPrimarySelect {
-  min-height: 1.875rem;
+#pagebuilder-navbar .pbx-navbarSelect {
   height: 1.875rem;
-  padding: 0.125rem 1.625rem 0.125rem 0.625rem;
-  font-size: 0.8125rem;
+  max-width: 8rem;
+  padding: 0 1.625rem 0 0.625rem;
+  border: none;
   border-radius: 0.5rem;
-  border-color: transparent;
-  background: rgba(0, 0, 0, 0.04);
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(0, 0, 0, 0.035)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%231d1d1f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E")
+    no-repeat right 0.625rem center;
   color: #1d1d1f;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
   letter-spacing: -0.01em;
+  line-height: 1.25rem;
+  text-overflow: ellipsis;
+  cursor: pointer;
 }
 
-#pagebuilder-navbar .pbx-myPrimarySelect:hover {
-  border-color: transparent;
+#pagebuilder-navbar .pbx-navbarSelect:hover {
   background-color: rgba(0, 0, 0, 0.07);
 }
 
-#pagebuilder-navbar img.pbx-h-4 {
-  height: 1.25rem;
-  width: auto;
-  opacity: 0.92;
+#pagebuilder-navbar .pbx-navbarAvatar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 1.875rem;
+  height: 1.875rem;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #1d1d1f;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 500;
 }
 
-#pagebuilder-navbar .pbx-mr-2 .pbx-rounded-full,
-#pagebuilder-navbar .pbx-mr-2 img {
-  width: 1.875rem !important;
-  min-width: 1.875rem !important;
-  height: 1.875rem !important;
-  min-height: 1.875rem !important;
+#pagebuilder-navbar .pbx-navbarAvatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+#pagebuilder-navbar .pbx-editChromeButton {
+  flex: 0 0 auto;
+  height: 1.875rem;
+  min-height: 0;
+  padding: 0 1rem;
+  border-radius: 980px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  box-shadow: none;
 }
 
 #pagebuilder-navbar button:focus-visible,
-#pagebuilder-navbar .pbx-mySecondaryButton:focus-visible,
-#pagebuilder-navbar .pbx-myPrimaryButton:focus-visible,
-#pagebuilder-navbar .pbx-editChromeButton:focus-visible,
-#pagebuilder-navbar .pbx-myPrimarySelect:focus-visible {
+#pagebuilder-navbar select:focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px rgb(var(--pbx-brand-color-rgb, 22 163 74) / 0.28);
+}
+
+/* Icons only when the bar gets tight; the names stay as tooltips and for screen readers */
+@media (max-width: 1279.98px) {
+  #pagebuilder-navbar .pbx-navbarEnd .pbx-navbarLabel {
+    display: none;
+  }
+
+  #pagebuilder-navbar .pbx-navbarEnd .pbx-navbarUtilityButton {
+    padding: 0 0.375rem;
+  }
+}
+
+/*
+  Phones and tablets: the canvas is wider than the screen and scrolls sideways, the bar does not.
+  Two rows: history and publish on top, the tools below.
+*/
+@media (max-width: 1023.98px) {
+  #pagebuilder-navbar {
+    width: 64rem;
+    min-width: 64rem;
+  }
+
+  #pagebuilder-navbar .pbx-navbarInner {
+    position: sticky;
+    left: 0;
+    display: flex;
+    flex-wrap: wrap;
+    width: var(--pbx-builder-visible-width, 100vw);
+    gap: 0.5rem;
+    padding: 0.5rem 0.625rem;
+  }
+
+  #pagebuilder-navbar .pbx-navbarEnd {
+    display: contents;
+  }
+
+  #pagebuilder-navbar .pbx-navbarStart {
+    order: 1;
+    flex: 1 1 0;
+    gap: 0.5rem;
+  }
+
+  #pagebuilder-navbar .pbx-navbarPublish {
+    order: 2;
+  }
+
+  #pagebuilder-navbar .pbx-navbarClose {
+    order: 3;
+  }
+
+  /* Row break */
+  #pagebuilder-navbar .pbx-navbarInner::after {
+    content: '';
+    order: 4;
+    width: 100%;
+  }
+
+  #pagebuilder-navbar .pbx-navbarCenter {
+    order: 5;
+  }
+
+  #pagebuilder-navbar .pbx-navbarEnd > .pbx-navbarCluster {
+    order: 6;
+  }
+
+  #pagebuilder-navbar .pbx-navbarSelect {
+    order: 7;
+    max-width: 6.5rem;
+    margin-left: auto;
+  }
+
+  #pagebuilder-navbar .pbx-navbarAvatar {
+    order: 8;
+  }
+}
+
+@media (max-width: 639.98px) {
+  #pagebuilder-navbar .pbx-navbarCenter .pbx-navbarLabel {
+    display: none;
+  }
 }
 
 /* Toolbar popovers must sit above BaseModal (z-index: 9999) when PageBuilder is in a modal */

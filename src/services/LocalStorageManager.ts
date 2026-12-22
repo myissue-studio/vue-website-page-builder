@@ -82,8 +82,7 @@ export class LocalStorageManager {
 
     // Treat missing/empty meta the same so older drafts without meta do not
     // create history entries when a save adds empty title/description fields.
-    const normalizedMeta =
-      meta.title || meta.description ? meta : { title: '', description: '' }
+    const normalizedMeta = meta.title || meta.description ? meta : { title: '', description: '' }
 
     return {
       classes: classes ?? '',
@@ -120,9 +119,74 @@ export class LocalStorageManager {
     if (history.length > this.MAX_HISTORY_SIZE) {
       history = history.slice(history.length - this.MAX_HISTORY_SIZE)
     }
-    localStorage.setItem(historyKey, JSON.stringify(history))
+    // Undo steps are a convenience: when the browser storage is full, keep the newest that fit.
+    while (history.length > 0 && !this.setItemMakingRoom(historyKey, JSON.stringify(history))) {
+      history = history.slice(Math.ceil(history.length / 2))
+    }
+    if (history.length === 0) this.clearHistory(baseKey)
 
     return history
+  }
+
+  private static isHistoryKey(key: string): boolean {
+    return key.startsWith('page-builder-') && key.endsWith(this.HISTORY_KEY_SUFFIX)
+  }
+
+  private static getHistoryKeys(): string[] {
+    return Object.keys(localStorage).filter((key) => this.isHistoryKey(key))
+  }
+
+  /** When a stored undo history was last written, or 0 when unknown. */
+  private static getHistorySavedAt(historyKey: string): number {
+    try {
+      const history = JSON.parse(localStorage.getItem(historyKey) ?? '[]')
+      return Date.parse(history[history.length - 1]?.pageBuilderContentSavedAt) || 0
+    } catch {
+      return 0
+    }
+  }
+
+  /**
+   * Writes to localStorage. When it is full, undo histories are removed until the value
+   * fits: other pages first (oldest first), then the page's own.
+   * @returns false when the value could not be stored.
+   */
+  public static setItemMakingRoom(key: string, value: string): boolean {
+    const write = () => {
+      try {
+        localStorage.setItem(key, value)
+        return true
+      } catch {
+        return false
+      }
+    }
+    if (write()) return true
+
+    const ownHistoryKey = key + this.HISTORY_KEY_SUFFIX
+    const removable = this.getHistoryKeys()
+      .filter((historyKey) => historyKey !== key && historyKey !== ownHistoryKey)
+      .sort((a, b) => this.getHistorySavedAt(a) - this.getHistorySavedAt(b))
+    if (localStorage.getItem(ownHistoryKey) !== null) removable.push(ownHistoryKey)
+
+    for (const historyKey of removable) {
+      localStorage.removeItem(historyKey)
+      if (write()) return true
+    }
+    return false
+  }
+
+  /** Removes undo histories that are too old, or whose page draft no longer exists. */
+  public static deleteStaleHistories(olderThan: Date, currentBaseKey: string | null): void {
+    for (const historyKey of this.getHistoryKeys()) {
+      const baseKey = historyKey.slice(0, -this.HISTORY_KEY_SUFFIX.length)
+      if (baseKey === currentBaseKey) continue
+      if (
+        localStorage.getItem(baseKey) === null ||
+        this.getHistorySavedAt(historyKey) < olderThan.getTime()
+      ) {
+        localStorage.removeItem(historyKey)
+      }
+    }
   }
 
   public static clearHistory(baseKey: string) {
