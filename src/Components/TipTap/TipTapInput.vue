@@ -15,6 +15,7 @@ import {
   type TipTapHeadingLevel,
 } from '../../utils/builder/tiptap-heading-levels'
 import { handleFormattedTextPaste } from '../../utils/builder/tiptap-formatted-text-paste'
+import { SelectAllText } from '../../utils/builder/tiptap-select-all-text'
 import { formatAddedBlocksMessage } from '../../utils/builder/formatted-text-to-components'
 import { useToast } from '../../composables/useToast'
 
@@ -94,6 +95,7 @@ const editor = useEditor({
         levels: getTipTapHeadingLevels(pageBuilderStateStore.getPageBuilderConfig),
       },
     }),
+    SelectAllText,
     TextAlign.configure({
       types: ['heading', 'paragraph'],
     }),

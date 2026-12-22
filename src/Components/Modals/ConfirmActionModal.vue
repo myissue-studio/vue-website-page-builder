@@ -56,6 +56,10 @@ defineProps({
   thirdButtonText: {
     type: String,
   },
+  closeOnEscape: {
+    type: Boolean,
+    default: true,
+  },
 })
 
 const emit = defineEmits([
@@ -86,6 +90,7 @@ const thirdButtonBuilder = function () {
     :type="type"
     @closeMainModalBuilder="firstButtonBuilder"
     :maxWidth="maxWidth"
+    :closeOnEscape="closeOnEscape"
   >
     <slot name="content" />
 

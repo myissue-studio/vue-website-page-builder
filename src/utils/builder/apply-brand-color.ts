@@ -103,3 +103,24 @@ export function clearPageBuilderButtonTextColor(): void {
   document.documentElement.style.removeProperty(PAGE_BUILDER_BUTTON_TEXT_COLOR_VAR)
   document.documentElement.style.removeProperty(PAGE_BUILDER_BUTTON_TEXT_COLOR_RGB_VAR)
 }
+
+const COLOR_VARIABLES = [
+  PAGE_BUILDER_BRAND_COLOR_VAR,
+  PAGE_BUILDER_BRAND_COLOR_RGB_VAR,
+  PAGE_BUILDER_BUTTON_COLOR_VAR,
+  PAGE_BUILDER_BUTTON_COLOR_RGB_VAR,
+  PAGE_BUILDER_BUTTON_TEXT_COLOR_VAR,
+  PAGE_BUILDER_BUTTON_TEXT_COLOR_RGB_VAR,
+]
+
+/** The applied colors as a `:root` rule, for documents that do not inherit them (preview iframes). */
+export function getPageBuilderColorVariablesCss(): string {
+  if (typeof document === 'undefined') return ''
+
+  const declarations = COLOR_VARIABLES.map((name) => {
+    const value = document.documentElement.style.getPropertyValue(name).trim()
+    return value ? `${name}: ${value};` : ''
+  }).filter(Boolean)
+
+  return declarations.length ? `:root { ${declarations.join(' ')} }` : ''
+}

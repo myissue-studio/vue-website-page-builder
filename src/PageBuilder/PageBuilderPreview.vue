@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watchEffect, onMounted, nextTick } from 'vue'
+import { getPageBuilderColorVariablesCss } from '../utils/builder/apply-brand-color'
 
 const props = defineProps({
   mobile: {
@@ -50,6 +51,9 @@ const updateStylesheets = () => {
       styles.push(`<link rel="stylesheet" href="${(node as HTMLLinkElement).href}">`)
     }
   })
+  // The brand/button colors live inline on <html>, which the iframe does not inherit.
+  const colorVariables = getPageBuilderColorVariablesCss()
+  if (colorVariables) styles.push(`<style>${colorVariables}</style>`)
   stylesheetContent.value = styles.join('')
 }
 

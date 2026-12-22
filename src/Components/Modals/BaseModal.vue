@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useCloseOnEscape } from '../../composables/useCloseOnEscape'
 import { useTranslations } from '../../composables/useTranslations'
 
 const { translate } = useTranslations()
@@ -38,6 +39,10 @@ const props = defineProps({
     type: Boolean,
     default: true,
   },
+  closeOnEscape: {
+    type: Boolean,
+    default: true,
+  },
 })
 
 const emit = defineEmits(['closeMainModalBuilder'])
@@ -45,6 +50,13 @@ const emit = defineEmits(['closeMainModalBuilder'])
 const handleClose = () => {
   emit('closeMainModalBuilder')
 }
+
+useCloseOnEscape(
+  () => props.showModalBuilder,
+  () => {
+    if (props.closeOnEscape) handleClose()
+  },
+)
 
 const maxWidthClass = computed(() => {
   return {

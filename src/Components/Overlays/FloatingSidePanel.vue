@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useCloseOnEscape } from '../../composables/useCloseOnEscape'
+
 const props = defineProps({
   title: {
     type: String,
@@ -33,6 +35,8 @@ const emit = defineEmits(['closeSidebarPanel'])
 const handleClose = () => {
   emit('closeSidebarPanel')
 }
+
+useCloseOnEscape(() => props.showSidebarPanel, handleClose)
 
 const handleOverlayClick = () => {
   if (props.closeOnOverlayClick) {

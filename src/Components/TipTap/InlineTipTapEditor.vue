@@ -27,6 +27,7 @@ import {
   type TipTapHeadingLevel,
 } from '../../utils/builder/tiptap-heading-levels'
 import { handleFormattedTextPaste } from '../../utils/builder/tiptap-formatted-text-paste'
+import { SelectAllText } from '../../utils/builder/tiptap-select-all-text'
 import { formatAddedBlocksMessage } from '../../utils/builder/formatted-text-to-components'
 import { useToast } from '../../composables/useToast'
 
@@ -373,11 +374,14 @@ const startEditor = async function () {
     extensions: [
       StarterKit.configure({
         link: false,
+        // The extra empty paragraph made the block jump in height while editing a heading.
+        trailingNode: false,
         heading: {
           levels: getTipTapHeadingLevels(pageBuilderStateStore.getPageBuilderConfig),
         },
       }),
       InlineTipTapLink,
+      SelectAllText,
       TextAlign.configure({
         types: ['heading', 'paragraph'],
       }),

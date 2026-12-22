@@ -155,7 +155,7 @@ const closePageBuilder = async function () {
   typeModalloseNoSave.value = 'warning'
   showModalCloseNoSave.value = true
 
-  titleModalCloseNoSave.value = translate('Continue Your Work?')
+  titleModalCloseNoSave.value = translate('Close the Page Builder?')
   descriptionModalCloseNoSave.value = translate(
     'Are you sure you want to close the Page Builder? All unsaved changes will be lost.',
   )
@@ -1317,6 +1317,7 @@ onBeforeUnmount(() => {
 
     <ConfirmActionModal
       :showDynamicModalBuilder="showModalResumeEditing"
+      :closeOnEscape="false"
       :isLoading="getIsLoadingResumeEditing"
       :type="typeModal"
       :gridColumnAmount="gridColumnModalResumeEditing"

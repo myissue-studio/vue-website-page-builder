@@ -183,6 +183,10 @@ export class PageBuilderService {
   private canvasDblClickCaptureListener: EventListener | null = null
   /** Bumped when TipTap opens (or other work must cancel in-flight selection/autosave). */
   private persistenceGeneration = 0
+  /** Set while a style change is on the canvas but not yet in the draft/undo history. */
+  private styleSnapshotTimer: ReturnType<typeof setTimeout> | null = null
+  private hasPendingStyleSnapshot = false
+  private static readonly STYLE_SNAPSHOT_DELAY_MS = 500
 
   // Add a class-level WeakMap to track elements and their listeners
   // Use class-level WeakMap from being a local variable inside addListenersToEditableElements to a private class-level property.
@@ -258,6 +262,36 @@ export class PageBuilderService {
     return (
       Boolean(this.pageBuilderStateStore.getInlineTipTapEditor) || this.hasInlineTipTapElement()
     )
+  }
+
+  /**
+   * Style controls only change the live DOM. Record them as an undo step shortly after
+   * the last change, so quick repeated clicks on +/- become one step.
+   */
+  private scheduleStyleSnapshot(): void {
+    this.cancelStyleSnapshotTimer()
+    this.hasPendingStyleSnapshot = true
+    this.styleSnapshotTimer = setTimeout(() => {
+      this.flushStyleSnapshot()
+    }, PageBuilderService.STYLE_SNAPSHOT_DELAY_MS)
+  }
+
+  private flushStyleSnapshot(): void {
+    this.cancelStyleSnapshotTimer()
+    // While TipTap is open the DOM must not be saved; finishInlineTipTapEditor() retries.
+    if (!this.hasPendingStyleSnapshot || this.isInlineTipTapActive()) return
+    this.hasPendingStyleSnapshot = false
+    this.saveDomComponentsToLocalStorage()
+  }
+
+  private discardStyleSnapshot(): void {
+    this.cancelStyleSnapshotTimer()
+    this.hasPendingStyleSnapshot = false
+  }
+
+  private cancelStyleSnapshotTimer(): void {
+    if (this.styleSnapshotTimer !== null) clearTimeout(this.styleSnapshotTimer)
+    this.styleSnapshotTimer = null
   }
 
   private invalidatePendingPersistence(reason: string): void {
@@ -1331,6 +1365,7 @@ export class PageBuilderService {
       if (classTarget !== currentHTMLElement) {
         this.refreshInlineTipTapHostClassSnapshotFor(currentHTMLElement)
       }
+      this.scheduleStyleSnapshot()
     }
 
     return currentCSS
@@ -1711,6 +1746,7 @@ export class PageBuilderService {
         this.saveDomComponentsToLocalStorage()
       }
     }
+    this.flushStyleSnapshot()
   }
 
   /**
@@ -2801,6 +2837,7 @@ export class PageBuilderService {
       this.pageBuilderStateStore.setClass(prefixedClass)
       this.pageBuilderStateStore.setCurrentClasses(Array.from(element.classList))
       this.refreshInlineTipTapHostClassSnapshotFor(element)
+      this.scheduleStyleSnapshot()
     }
   }
 
@@ -2814,6 +2851,7 @@ export class PageBuilderService {
     if (!element || !property || !value) return
 
     element.style.setProperty(property, value)
+    this.scheduleStyleSnapshot()
     this.pageBuilderStateStore.setElement(element)
     this.pageBuilderStateStore.setCurrentStyles(
       this.parseStyleString(element.getAttribute('style') || ''),
@@ -2829,6 +2867,7 @@ export class PageBuilderService {
     if (!element || !property) return
 
     element.style.removeProperty(property)
+    this.scheduleStyleSnapshot()
     this.pageBuilderStateStore.setElement(element)
 
     const style = element.getAttribute('style')
@@ -3170,6 +3209,7 @@ export class PageBuilderService {
       this.parseStyleString(colorTarget.getAttribute('style') || ''),
     )
     this.refreshInlineTipTapHostClassSnapshotFor(colorTarget)
+    this.scheduleStyleSnapshot()
 
     if (element === this.getBuilderCanvasElement()) {
       this.syncGlobalPageSettingsIntoRuntimeConfig()
@@ -3226,6 +3266,7 @@ export class PageBuilderService {
       this.parseStyleString(colorTarget.getAttribute('style') || ''),
     )
     this.refreshInlineTipTapHostClassSnapshotFor(colorTarget)
+    this.scheduleStyleSnapshot()
   }
 
   /**
@@ -3370,15 +3411,18 @@ export class PageBuilderService {
   }
 
   public async restoreHistoryIndex(index: number) {
+    this.discardStyleSnapshot()
     await this.restoreHistoryStateAtIndex(index)
   }
 
   public async undo() {
+    this.flushStyleSnapshot()
     const currentIndex = this.pageBuilderStateStore.getHistoryIndex
     await this.restoreHistoryStateAtIndex(currentIndex - 1)
   }
 
   public async redo() {
+    this.flushStyleSnapshot()
     const currentIndex = this.pageBuilderStateStore.getHistoryIndex
     await this.restoreHistoryStateAtIndex(currentIndex + 1)
   }
@@ -3665,6 +3709,7 @@ export class PageBuilderService {
       this.pageBuilderStateStore.removeClass(userSelectedClass)
       this.pageBuilderStateStore.setCurrentClasses(Array.from(element.classList))
       this.refreshInlineTipTapHostClassSnapshotFor(element)
+      this.scheduleStyleSnapshot()
     }
   }
 
@@ -4252,6 +4297,7 @@ export class PageBuilderService {
    * @private
    */
   private async removeCurrentComponentsFromLocalStorage() {
+    this.discardStyleSnapshot()
     this.updateLocalStorageItemName()
     await nextTick()
 
