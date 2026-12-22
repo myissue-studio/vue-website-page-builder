@@ -12,7 +12,7 @@ hero:
       link: /getting-started
     - theme: alt
       text: Live Demo
-      link: https://myissue-studio.github.io/vue-website-page-builder/demo/
+      link: https://builder.myissue.studio/demo/
 
 features:
   - title: Ecommerce Product Sections

@@ -78,7 +78,7 @@ watch(
       userForPageBuilder: {
         id: 1,
         name: 'Jane Doe',
-        // BASE_URL: the demo also runs under a sub-path on GitHub Pages (/vue-website-page-builder/demo/)
+        // BASE_URL: the live demo runs under a sub-path (/demo/)
         image: `${import.meta.env.BASE_URL}jane_doe.jpg`,
       },
       updateOrCreate: {

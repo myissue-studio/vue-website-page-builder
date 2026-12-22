@@ -6,14 +6,14 @@ export default defineConfig({
   title: 'mybuilder',
   description:
     'Vue 3 page builder for ecommerce admin, multi-tenant SaaS, and CMS dashboards. Free, self-hosted, integration-first — embed in Laravel, Nuxt, or Vue apps with custom media library and product catalog hooks.',
-  base: '/vue-website-page-builder/',
+  base: '/',
   sitemap: {
-    hostname: 'https://myissue-studio.github.io/vue-website-page-builder/',
+    hostname: 'https://builder.myissue.studio/',
     // The live demo is built separately into /demo/
     transformItems: (items) => [...items, { url: 'demo/' }],
   },
   head: [
-    ['link', { rel: 'icon', href: '/vue-website-page-builder/favicon.ico' }],
+    ['link', { rel: 'icon', href: '/favicon.ico' }],
     ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
     ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
     [
@@ -34,7 +34,7 @@ export default defineConfig({
     nav: [
       { text: 'Home', link: '/' },
       { text: 'Getting Started', link: '/getting-started' },
-      { text: 'Demo', link: 'https://myissue-studio.github.io/vue-website-page-builder/demo/' },
+      { text: 'Demo', link: 'https://builder.myissue.studio/demo/' },
     ],
 
     sidebar: [

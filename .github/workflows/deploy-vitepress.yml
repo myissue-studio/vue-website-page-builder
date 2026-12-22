@@ -42,7 +42,7 @@ jobs:
       # The live demo (was www.mybuilder.dev) lives inside the docs site at /demo/.
       # Built after the docs, because the docs build empties .vitepress/dist.
       - name: Build demo app into docs/demo
-        run: npx vite build --base=/vue-website-page-builder/demo/ --outDir .vitepress/dist/demo --emptyOutDir
+        run: npx vite build --base=/demo/ --outDir .vitepress/dist/demo --emptyOutDir
         env:
           VITE_UNSPLASH_KEY: ${{ secrets.VITE_UNSPLASH_KEY }}
 

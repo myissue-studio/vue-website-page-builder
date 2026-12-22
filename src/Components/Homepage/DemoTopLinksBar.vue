@@ -5,7 +5,7 @@ import { useTranslations } from '../../composables/useTranslations'
 const { translate } = useTranslations()
 
 const links = [
-  { label: 'Guide', href: 'https://myissue-studio.github.io/vue-website-page-builder' },
+  { label: 'Guide', href: 'https://builder.myissue.studio' },
   {
     label: 'View on GitHub',
     href: 'https://github.com/myissue-studio/vue-website-page-builder',

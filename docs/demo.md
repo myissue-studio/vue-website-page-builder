@@ -9,7 +9,7 @@ Vue 3 Page Builder component with drag-and-drop functionality for creating dynam
 
 Try the live demo to explore real-time visual updates and smooth content management.
 <br>
-[Play around with the Page Builder](https://myissue-studio.github.io/vue-website-page-builder/demo/)
+[Play around with the Page Builder](https://builder.myissue.studio/demo/)
 
 The demo top links bar includes compact quick links (npm, GitHub, guide, contact, and current version) with improved responsive spacing for easier scanning.
 

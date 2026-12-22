@@ -4,7 +4,7 @@
 
 # Vue 3 Page Builder — Free Open-Source Visual Editor for Ecommerce Admin, SaaS & Headless CMS
 
-**[MyBuilder](https://myissue-studio.github.io/vue-website-page-builder/demo/)** is a **free, open-source, self-hosted Vue 3 page builder** you embed in your own product — not a locked hosted CMS. Use it as a **drag-and-drop visual editor** for **ecommerce admin panels**, **multi-tenant SaaS**, and **API-backed headless CMS** dashboards. Connect your media library and product catalog, then save portable HTML to your backend.
+**[MyBuilder](https://builder.myissue.studio/demo/)** is a **free, open-source, self-hosted Vue 3 page builder** you embed in your own product — not a locked hosted CMS. Use it as a **drag-and-drop visual editor** for **ecommerce admin panels**, **multi-tenant SaaS**, and **API-backed headless CMS** dashboards. Connect your media library and product catalog, then save portable HTML to your backend.
 
 Search-friendly aliases: Vue page builder · Vue website builder · open source page builder · self-hosted page builder · drag and drop editor for Vue · ecommerce page builder · headless CMS visual editor · Builder.io alternative for Vue · GrapesJS alternative for Vue 3.
 
@@ -39,7 +39,7 @@ Free **Vue 3 page builder** with drag-and-drop editing for ecommerce admin, SaaS
 
 Try the live demo to explore real-time visual updates and smooth content management.
 <br>
-[Play with the Page Builder](https://myissue-studio.github.io/vue-website-page-builder/demo/)
+[Play with the Page Builder](https://builder.myissue.studio/demo/)
 
 Create and enhance digital experiences with Vue on any backend.
 Experience the power and simplicity of the Vue Website Page Builder in action, with a live SEO analyzer for content optimization.
@@ -53,13 +53,13 @@ A Page Builder designed for growth. Build your website pages with ready-made com
 Find everything you need to get started, configure, and master the Vue Website Page Builder.
 This section covers installation, requirements, quick start, advanced usage, and integration tips—so you can build and launch pages with confidence.
 
-[Open Guides & Docs](https://myissue-studio.github.io/vue-website-page-builder/)
+[Open Guides & Docs](https://builder.myissue.studio/)
 
 Key integration guides:
 
-- [Display Products (Ecommerce)](https://myissue-studio.github.io/vue-website-page-builder/display-products) — connect your catalog and insert product grids
-- [Custom Media Library](https://myissue-studio.github.io/vue-website-page-builder/custom-media-library) — wire your uploads, CDN, or DAM
-- [TypeScript Support](https://myissue-studio.github.io/vue-website-page-builder/typescript-support) — typed config, products, and services
+- [Display Products (Ecommerce)](https://builder.myissue.studio/display-products) — connect your catalog and insert product grids
+- [Custom Media Library](https://builder.myissue.studio/custom-media-library) — wire your uploads, CDN, or DAM
+- [TypeScript Support](https://builder.myissue.studio/typescript-support) — typed config, products, and services
 
 ## Built for Ecommerce Admin & Multi-Tenant SaaS
 
@@ -78,7 +78,7 @@ Most page builders are tied to one CMS, one storefront, or one cloud platform. T
 - **Integration-first** — inject `:CustomMediaLibraryComponent` and `:DisplayProducts` instead of being locked to one asset provider or product database
 - **Your backend stays in charge** — authentication, permissions, publishing, CDN, and checkout remain on your stack; the builder focuses on visual editing and portable HTML output
 
-[Live demo](https://myissue-studio.github.io/vue-website-page-builder/demo/) · [Display Products guide](https://myissue-studio.github.io/vue-website-page-builder/display-products)
+[Live demo](https://builder.myissue.studio/demo/) · [Display Products guide](https://builder.myissue.studio/display-products)
 
 ## Ecommerce Product Sections
 
@@ -113,7 +113,7 @@ import YourDisplayProducts from './YourDisplayProducts.vue'
 </template>
 ```
 
-Copy the reference picker from `src/tests/TestComponents/DemoDisplayProductsTest.vue` and swap static JSON for your API. Full walkthrough: [Display Products documentation](https://myissue-studio.github.io/vue-website-page-builder/display-products).
+Copy the reference picker from `src/tests/TestComponents/DemoDisplayProductsTest.vue` and swap static JSON for your API. Full walkthrough: [Display Products documentation](https://builder.myissue.studio/display-products).
 
 ### Optional temporary preview links
 
@@ -224,7 +224,7 @@ Large vendors win on brand recognition and sales teams. This project wins when y
 
 **Not a replacement for:** a full hosted CMS with built-in A/B testing, managed CDN, and enterprise procurement packs out of the box — and that is intentional. Pair this open-source page builder with the platform you already trust for those jobs.
 
-Live demo: [demo](https://myissue-studio.github.io/vue-website-page-builder/demo/) · Docs: [Guides](https://myissue-studio.github.io/vue-website-page-builder/) · npm: `@myissue/vue-website-page-builder`
+Live demo: [demo](https://builder.myissue.studio/demo/) · Docs: [Guides](https://builder.myissue.studio/) · npm: `@myissue/vue-website-page-builder`
 
 ## Overview
 
@@ -253,7 +253,7 @@ A Page Builder designed for growth. Build your website pages with ready-made com
 
 The Vue Website Page Builder is built for production admin products: merchants and editors design landing pages, collection pages, and campaign blocks while your platform owns catalog, checkout, auth, and hosting.
 
-A live reference implementation is **[myself.ae](https://myself.ae)** / **[live demo](https://myissue-studio.github.io/vue-website-page-builder/demo/)** — a Vue-based visual editor with product sections, media integration, responsive components, and HTML persistence suitable for ecommerce and multi-tenant SaaS.
+A live reference implementation is **[myself.ae](https://myself.ae)** / **[live demo](https://builder.myissue.studio/demo/)** — a Vue-based visual editor with product sections, media integration, responsive components, and HTML persistence suitable for ecommerce and multi-tenant SaaS.
 
 **Typical production shape:**
 
