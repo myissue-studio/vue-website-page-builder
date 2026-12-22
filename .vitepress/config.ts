@@ -7,6 +7,11 @@ export default defineConfig({
   description:
     'Vue 3 page builder for ecommerce admin, multi-tenant SaaS, and CMS dashboards. Free, self-hosted, integration-first — embed in Laravel, Nuxt, or Vue apps with custom media library and product catalog hooks.',
   base: '/vue-website-page-builder/',
+  sitemap: {
+    hostname: 'https://myissue-studio.github.io/vue-website-page-builder/',
+    // The live demo is built separately into /demo/
+    transformItems: (items) => [...items, { url: 'demo/' }],
+  },
   head: [
     ['link', { rel: 'icon', href: '/vue-website-page-builder/favicon.ico' }],
     ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
