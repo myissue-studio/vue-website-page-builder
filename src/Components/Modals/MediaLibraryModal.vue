@@ -55,9 +55,10 @@ provide('onMediaSelected', props.onMediaSelected ?? null)
     :showModalBuilder="props.open"
     @closeMainModalBuilder="firstButton"
     maxWidth="6xl"
+    :fillHeight="Boolean(props.customMediaComponent)"
   >
     <!-- Show only custom media component if provided -->
-    <div v-if="props.customMediaComponent" class="pbx-w-full pbx-min-h-screen">
+    <div v-if="props.customMediaComponent" class="pbx-w-full pbx-h-full">
       <component :is="props.customMediaComponent" />
     </div>
     <div v-else>

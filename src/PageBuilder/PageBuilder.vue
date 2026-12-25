@@ -1620,7 +1620,7 @@ onBeforeUnmount(() => {
       <main
         ref="pbxBuilderWrapper"
         id="page-builder-wrapper"
-        class="pbx-transition-all pbx-duration-300 pbx-p-1 pbx-flex pbx-flex-col pbx-grow pbx-rounded-tr-2xl pbx-rounded-tl-2xl pbx-border-solid pbx-border pbx-border-gray-200 pbx-items-stretch pbx-text-black pbx-h-[100vh] pbx-overflow-y-scroll pbx-relative pbx-pt-16"
+        class="pbx-transition-all pbx-duration-300 pbx-p-1 pbx-flex pbx-flex-col pbx-grow pbx-rounded-tr-2xl pbx-rounded-tl-2xl pbx-border-solid pbx-border pbx-border-gray-200 pbx-items-stretch pbx-text-black pbx-h-[var(--pbx-builder-height,100vh)] pbx-overflow-y-scroll pbx-relative pbx-pt-16"
         :class="[getMenuRight ? 'pbx-w-full' : 'pbx-w-full']"
         :style="canvasElementFontStyle"
       >
@@ -1788,7 +1788,7 @@ onBeforeUnmount(() => {
           v-if="getMenuRight"
           aria-label="menu"
           id="pagebuilder-right-menu"
-          class="pbx-z-20 pbx-flex-shrink-0 pbx-overflow-hidden pbx-border-0 pbx-border-solid pbx-border-l-0 pbx-border-l-gray-600 pbx-rounded-l-2xl pbx-h-[100vh]"
+          class="pbx-z-20 pbx-flex-shrink-0 pbx-overflow-hidden pbx-border-0 pbx-border-solid pbx-border-l-0 pbx-border-l-gray-600 pbx-rounded-l-2xl pbx-h-[var(--pbx-builder-height,100vh)]"
           :class="[
             getMenuRight
               ? 'pbx-w-96 pbx-bg-myPrimaryLightGrayColor pbx-items-stretch'
@@ -1812,7 +1812,7 @@ onBeforeUnmount(() => {
               await pageBuilderService.clearHtmlSelection()
             }
           "
-          class="pbx-w-18 pbx-bg-myPrimaryLightGrayColor pbx-pt-5 pbx-z-20 pbx-flex-shrink-0 pbx-overflow-hidden pbx-border-0 pbx-border-solid pbx-border-l-0 pbx-border-l-gray-600 pbx-rounded-l-2xl pbx-h-[100vh] pbx-pl-2 pbx-pr-2"
+          class="pbx-w-18 pbx-bg-myPrimaryLightGrayColor pbx-pt-5 pbx-z-20 pbx-flex-shrink-0 pbx-overflow-hidden pbx-border-0 pbx-border-solid pbx-border-l-0 pbx-border-l-gray-600 pbx-rounded-l-2xl pbx-h-[var(--pbx-builder-height,100vh)] pbx-pl-2 pbx-pr-2"
         >
           <div
             @click.self="

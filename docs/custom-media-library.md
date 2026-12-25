@@ -39,6 +39,8 @@ To enable image-related components in the builder, you must inject your own medi
 You are free to design your media library however you wish.  
 Use any UI, API, or logic for browsing, searching, and selecting images.
 
+The media library opens in a window with a fixed height. Give your component `height: 100%` to fill it, or let it grow and the window scrolls.
+
 **The only requirement:**  
 When the user selects an image and clicks "Use Image" (or similar), you must run the following code to update the builder:
 

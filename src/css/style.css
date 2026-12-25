@@ -1941,6 +1941,26 @@
   #pagebuilder-navbar .pbx-navbarCenter .pbx-navbarLabel {
     display: none;
   }
+
+  /* The logo gives way first, so undo and redo stay clear of Publish */
+  #pagebuilder-navbar .pbx-navbarInner {
+    column-gap: 0.25rem;
+  }
+
+  #pagebuilder-navbar .pbx-navbarStart {
+    gap: 0.25rem;
+  }
+
+  #pagebuilder-navbar .pbx-navbarStart .pbx-navbarLogo {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 3rem;
+    object-fit: contain;
+  }
+
+  #pagebuilder-navbar .pbx-navbarPublish {
+    padding: 0 0.75rem;
+  }
 }
 
 /* Toolbar popovers must sit above BaseModal (z-index: 9999) when PageBuilder is in a modal */
@@ -2367,6 +2387,14 @@
 #pagebuilder img {
   max-width: 100%;
   display: block;
+}
+
+/* On phones a full-width picture with space at its sides would stick out of the page. */
+@media (max-width: 639px) {
+  #pagebuilder img.pbx-w-full:is([class*='pbx-mx-'], [class*='pbx-ml-'], [class*='pbx-mr-']) {
+    margin-left: 0;
+    margin-right: 0;
+  }
 }
 
 #page-builder-editor strong,

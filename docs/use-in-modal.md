@@ -41,3 +41,14 @@ onMounted(async () => {
   </Modal>
 </template>
 ```
+
+### Fit the builder to your modal
+
+The canvas and the side panel are as tall as the screen (`100vh`). In a modal, set `--pbx-builder-height` so the top bar with **Publish** and **Close** never scrolls away:
+
+```css
+.my-modal {
+  /* The height of the modal minus the top bar */
+  --pbx-builder-height: calc(98vh - 5.5rem);
+}
+```

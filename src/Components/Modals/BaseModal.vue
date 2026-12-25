@@ -31,6 +31,11 @@ const props = defineProps({
   noBackgroundOpacity: {
     type: Boolean,
   },
+  /** Always as tall as the screen allows, and the content can fill it with height: 100%. */
+  fillHeight: {
+    type: Boolean,
+    default: false,
+  },
   zIndex: {
     type: Number,
     default: 9999,
@@ -101,6 +106,7 @@ const maxWidthClass = computed(() => {
             maxWidthClass ? maxWidthClass : '',
             minHeight ? minHeight : '',
             maxHeight ? maxHeight : '',
+            fillHeight ? 'pbx-h-[85vh] lg:pbx-h-[min(94vh,60rem)]' : '',
           ]"
         >
           <div
@@ -134,7 +140,9 @@ const maxWidthClass = computed(() => {
             </button>
           </div>
           <div class="pbx-min-h-0 pbx-flex-1 pbx-overflow-y-auto pbx-px-4">
-            <div class="pbx-min-h-32 pbx-py-6">
+            <div
+              :class="fillHeight ? 'pbx-h-full pbx-box-border pbx-py-4' : 'pbx-min-h-32 pbx-py-6'"
+            >
               <slot></slot>
             </div>
           </div>
