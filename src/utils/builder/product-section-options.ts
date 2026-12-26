@@ -4,6 +4,7 @@ import type {
   ProductCardDesign,
   ProductCardStyle,
   ProductGridLayout,
+  ProductImageShape,
   ProductMobileColumns,
   ProductSectionOptions,
 } from '../../types'
@@ -54,6 +55,33 @@ export const PRODUCT_CARD_DESIGN_OPTIONS: {
     labelKey: 'Minimal',
     hintKey: 'Quiet type and more whitespace',
     iconKey: 'filter_retrolux',
+  },
+  {
+    value: 'editorial',
+    labelKey: 'Editorial',
+    hintKey: 'Serif type, centred like a magazine',
+    iconKey: 'auto_stories',
+  },
+  {
+    value: 'bold',
+    labelKey: 'Sporty',
+    hintKey: 'Heavy uppercase type for sport and street',
+    iconKey: 'format_bold',
+  },
+]
+
+export const PRODUCT_IMAGE_SHAPE_OPTIONS: {
+  value: ProductImageShape
+  labelKey: string
+  hintKey: string
+  iconKey: string
+}[] = [
+  { value: 'square', labelKey: 'Square', hintKey: 'Same width and height', iconKey: 'crop_square' },
+  {
+    value: 'tall',
+    labelKey: 'Tall',
+    hintKey: 'For clothes and people',
+    iconKey: 'crop_portrait',
   },
 ]
 
@@ -146,11 +174,45 @@ export const PRODUCT_CARD_DESIGN_PARTS: Record<ProductCardDesign, ProductCardDes
     compare: 'product-card-compare text-xs line-through text-gray-400',
     image: 'object-cover w-full object-top aspect-square',
   },
+  // Typeface and alignment of these two are in style.css, on the marker class.
+  editorial: {
+    marker: 'product-card-design-editorial',
+    body: 'break-words pt-5 pb-4 product-card-body text-gray-900 flex flex-col flex-1',
+    badge: 'product-card-badge text-xs font-normal uppercase tracking-widest text-gray-500 pt-1',
+    title: 'product-card-title text-2xl font-normal text-gray-900 pt-1',
+    description: 'product-card-description text-sm text-gray-500 pt-1',
+    price: 'product-card-price text-base font-normal text-gray-900',
+    compare: 'product-card-compare text-sm line-through text-gray-400',
+    image: 'object-cover w-full object-top aspect-square',
+  },
+  bold: {
+    marker: 'product-card-design-bold',
+    body: 'break-words pt-4 pb-2 product-card-body text-gray-900 flex flex-col flex-1',
+    badge: 'product-card-badge text-sm font-extrabold uppercase text-gray-900 pt-1',
+    title: 'product-card-title text-xl font-extrabold uppercase tracking-tight text-gray-900 pt-1',
+    description: 'product-card-description text-sm text-gray-600 pt-1',
+    price: 'product-card-price text-2xl font-extrabold text-gray-900',
+    compare: 'product-card-compare text-base font-medium line-through text-gray-400',
+    image: 'object-cover w-full object-top aspect-square',
+  },
 }
 
 export function normalizeCardDesign(value: string | null | undefined): ProductCardDesign {
-  if (value === 'classic' || value === 'modern' || value === 'minimal') return value
-  return 'classic'
+  return value && Object.keys(PRODUCT_CARD_DESIGN_PARTS).includes(value) ? value : 'classic'
+}
+
+export function normalizeImageShape(value: string | null | undefined): ProductImageShape {
+  return value === 'tall' ? 'tall' : 'square'
+}
+
+export function buildProductImageClass(
+  design: ProductCardDesign | null | undefined,
+  shape: ProductImageShape | null | undefined,
+): string {
+  const image = getProductCardDesignParts(design).image
+  return normalizeImageShape(shape) === 'tall'
+    ? image.replace('aspect-square', 'aspect-[3/4]')
+    : image
 }
 
 export function getProductCardDesignParts(
@@ -167,7 +229,9 @@ export function buildProductCardClass(
   const style =
     PRODUCT_CARD_STYLE_CLASS[cardStyle as ProductCardStyle] ?? PRODUCT_CARD_STYLE_CLASS.minimal
   const design = getProductCardDesignParts(cardDesign)
-  return `${style} ${design.marker}`
+  // Round corners do not go with these two.
+  const isSharp = design.marker.endsWith('-editorial') || design.marker.endsWith('-bold')
+  return `${isSharp ? style.replace('rounded-2xl', 'rounded-none') : style} ${design.marker}`
 }
 
 export function buildProductGridClass(
@@ -425,6 +489,7 @@ export function parseProductSectionFromElement(section: HTMLElement): ProductSec
   const cardStyle = normalizeCardStyle(section.getAttribute('data-pbx-product-card-style'))
   const cardDesign = normalizeCardDesign(section.getAttribute('data-pbx-product-card-design'))
   const roundedImages = section.getAttribute('data-pbx-product-rounded-images') === 'true'
+  const imageShape = normalizeImageShape(section.getAttribute('data-pbx-product-image-shape'))
   const openInNewTab = section.getAttribute('data-pbx-product-open-in-new-tab') === 'true'
   const buttonStyle = normalizeButtonStyle(section.getAttribute('data-pbx-product-button-style'))
   const roundedButtons = section.getAttribute('data-pbx-product-rounded-buttons') === 'true'
@@ -439,6 +504,7 @@ export function parseProductSectionFromElement(section: HTMLElement): ProductSec
     cardStyle,
     cardDesign,
     roundedImages,
+    imageShape,
     openInNewTab,
     buttonStyle,
     roundedButtons,
@@ -467,6 +533,7 @@ function applyProductButtonStyleInSection(
 function applyProductCardDesignClasses(
   card: HTMLElement,
   design: ProductCardDesign,
+  imageShape: ProductImageShape,
   emptyBadge: boolean,
 ): void {
   const parts = getProductCardDesignParts(design)
@@ -506,7 +573,7 @@ function applyProductCardDesignClasses(
   const imageWrap = findElementByBuilderClass(card, 'product-card-image')
   const img = imageWrap?.querySelector('img')
   if (img instanceof HTMLElement) {
-    img.className = prefixBuilderClasses(parts.image)
+    img.className = prefixBuilderClasses(buildProductImageClass(design, imageShape))
   }
 }
 
@@ -529,6 +596,7 @@ export function applyProductSectionOptionsToElement(
   const cardDesign = normalizeCardDesign(options.cardDesign ?? 'classic')
   const mobileColumns: ProductMobileColumns = options.mobileColumns === 2 ? 2 : 1
   const roundedImages = Boolean(options.roundedImages)
+  const imageShape = normalizeImageShape(options.imageShape)
   const openInNewTab = Boolean(options.openInNewTab)
   const buttonStyle = normalizeButtonStyle(options.buttonStyle ?? 'text')
   const roundedButtons = Boolean(options.roundedButtons)
@@ -542,6 +610,7 @@ export function applyProductSectionOptionsToElement(
   section.setAttribute('data-pbx-product-card-style', cardStyle)
   section.setAttribute('data-pbx-product-card-design', cardDesign)
   section.setAttribute('data-pbx-product-rounded-images', roundedImages ? 'true' : 'false')
+  section.setAttribute('data-pbx-product-image-shape', imageShape)
   section.setAttribute('data-pbx-product-open-in-new-tab', openInNewTab ? 'true' : 'false')
   section.setAttribute('data-pbx-product-button-style', buttonStyle)
   section.setAttribute('data-pbx-product-rounded-buttons', roundedButtons ? 'true' : 'false')
@@ -566,7 +635,7 @@ export function applyProductSectionOptionsToElement(
     }
     const badge = findElementByBuilderClass(card, 'product-card-badge')
     const emptyBadge = Boolean(badge && !(badge.textContent ?? '').trim())
-    applyProductCardDesignClasses(card, cardDesign, emptyBadge)
+    applyProductCardDesignClasses(card, cardDesign, imageShape, emptyBadge)
   })
 
   applyProductLinksVisibilityInSection(section, hideLinks)
@@ -581,6 +650,7 @@ export const DEFAULT_PRODUCT_SECTION_OPTIONS: ProductSectionOptions = {
   cardStyle: 'minimal',
   cardDesign: 'classic',
   roundedImages: false,
+  imageShape: 'square',
   openInNewTab: false,
   buttonStyle: 'button',
   roundedButtons: true,

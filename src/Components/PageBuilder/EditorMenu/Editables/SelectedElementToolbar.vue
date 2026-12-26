@@ -18,6 +18,7 @@ import type {
   ProductButtonStyle,
   ProductCardDesign,
   ProductCardStyle,
+  ProductImageShape,
   ProductGridLayout,
   ProductMobileColumns,
 } from '../../../../types'
@@ -213,6 +214,9 @@ const productCardDesign = ref<ProductCardDesign>(
   DEFAULT_PRODUCT_SECTION_OPTIONS.cardDesign ?? 'classic',
 )
 const productRoundedImages = ref(DEFAULT_PRODUCT_SECTION_OPTIONS.roundedImages ?? false)
+const productImageShape = ref<ProductImageShape>(
+  DEFAULT_PRODUCT_SECTION_OPTIONS.imageShape ?? 'square',
+)
 const productOpenInNewTab = ref(DEFAULT_PRODUCT_SECTION_OPTIONS.openInNewTab ?? false)
 const productButtonStyle = ref<ProductButtonStyle>(
   DEFAULT_PRODUCT_SECTION_OPTIONS.buttonStyle ?? 'text',
@@ -233,6 +237,7 @@ let productSettingsBaseline: {
   cardStyle: ProductCardStyle
   cardDesign: ProductCardDesign
   roundedImages: boolean
+  imageShape: ProductImageShape
   openInNewTab: boolean
   buttonStyle: ProductButtonStyle
   roundedButtons: boolean
@@ -250,6 +255,7 @@ const isProductSettingsDirty = computed(() => {
     productCardStyle.value !== productSettingsBaseline.cardStyle ||
     productCardDesign.value !== productSettingsBaseline.cardDesign ||
     productRoundedImages.value !== productSettingsBaseline.roundedImages ||
+    productImageShape.value !== productSettingsBaseline.imageShape ||
     productOpenInNewTab.value !== productSettingsBaseline.openInNewTab ||
     productButtonStyle.value !== productSettingsBaseline.buttonStyle ||
     productRoundedButtons.value !== productSettingsBaseline.roundedButtons ||
@@ -271,6 +277,7 @@ const openProductSectionSettings = () => {
   const cardStyle = options.cardStyle ?? 'minimal'
   const cardDesign = options.cardDesign ?? 'classic'
   const roundedImages = options.roundedImages ?? false
+  const imageShape = options.imageShape ?? 'square'
   const openInNewTab = options.openInNewTab ?? false
   const buttonStyle = options.buttonStyle ?? 'text'
   const roundedButtons = options.roundedButtons ?? false
@@ -286,6 +293,7 @@ const openProductSectionSettings = () => {
     cardStyle,
     cardDesign,
     roundedImages,
+    imageShape,
     openInNewTab,
     buttonStyle,
     roundedButtons,
@@ -300,6 +308,7 @@ const openProductSectionSettings = () => {
   productCardStyle.value = cardStyle
   productCardDesign.value = cardDesign
   productRoundedImages.value = roundedImages
+  productImageShape.value = imageShape
   productOpenInNewTab.value = openInNewTab
   productButtonStyle.value = buttonStyle
   productRoundedButtons.value = roundedButtons
@@ -321,6 +330,7 @@ const getProductSectionDraftOptions = () => ({
   cardStyle: productCardStyle.value,
   cardDesign: productCardDesign.value,
   roundedImages: productRoundedImages.value,
+  imageShape: productImageShape.value,
   openInNewTab: productOpenInNewTab.value,
   buttonStyle: productButtonStyle.value,
   roundedButtons: productRoundedButtons.value,
@@ -1344,6 +1354,7 @@ defineExpose({
               v-model:card-design="productCardDesign"
               v-model:card-style="productCardStyle"
               v-model:rounded-images="productRoundedImages"
+              v-model:image-shape="productImageShape"
               v-model:open-in-new-tab="productOpenInNewTab"
               v-model:button-style="productButtonStyle"
               v-model:rounded-buttons="productRoundedButtons"

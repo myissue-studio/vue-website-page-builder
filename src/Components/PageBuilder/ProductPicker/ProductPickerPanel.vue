@@ -8,6 +8,7 @@ import type {
   ProductButtonStyle,
   ProductCardDesign,
   ProductCardStyle,
+  ProductImageShape,
   ProductGridLayout,
   ProductMobileColumns,
 } from '../../../types'
@@ -45,6 +46,7 @@ const mobileColumns = ref<ProductMobileColumns>(2)
 const cardDesign = ref<ProductCardDesign>('classic')
 const cardStyle = ref<ProductCardStyle>('minimal')
 const roundedImages = ref(true)
+const imageShape = ref<ProductImageShape>('square')
 const openInNewTab = ref(true)
 const buttonStyle = ref<ProductButtonStyle>('button')
 const roundedButtons = ref(true)
@@ -399,6 +401,7 @@ async function insertSelectedProducts() {
       cardDesign: cardDesign.value,
       cardStyle: cardStyle.value,
       roundedImages: roundedImages.value,
+      imageShape: imageShape.value,
       openInNewTab: openInNewTab.value,
       buttonStyle: buttonStyle.value,
       roundedButtons: roundedButtons.value,
@@ -465,6 +468,7 @@ async function insertSelectedProducts() {
           v-model:card-design="cardDesign"
           v-model:card-style="cardStyle"
           v-model:rounded-images="roundedImages"
+          v-model:image-shape="imageShape"
           v-model:open-in-new-tab="openInNewTab"
           v-model:button-style="buttonStyle"
           v-model:rounded-buttons="roundedButtons"

@@ -25,6 +25,7 @@ export type {
   ProductGridLayout,
   ProductCardStyle,
   ProductCardDesign,
+  ProductImageShape,
   ProductSectionOptions,
   InsertProductsOptions,
   PageBuilderConfig,

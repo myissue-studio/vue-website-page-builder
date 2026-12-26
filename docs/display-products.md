@@ -441,6 +441,20 @@ Card styles (`cardStyle`): `minimal` | `bordered` | `shadow` | `elevated`
 
 Optional `roundedImages: true` adds rounded corners to product photos.
 
+Optional `imageShape: 'tall'` shows 3:4 photos, for clothes and people. The default is `'square'`.
+
+Optional `cardDesign` sets the typography of the cards:
+
+| Value       | Looks like                                                |
+| ----------- | --------------------------------------------------------- |
+| `classic`   | Catalog layout with clear hierarchy (default)             |
+| `modern`    | Bold type and tighter spacing                             |
+| `minimal`   | Quiet type and more whitespace                            |
+| `editorial` | Serif type, centred like a magazine, for high-end fashion |
+| `bold`      | Heavy uppercase type, for sport and streetwear            |
+
+`editorial` uses Cormorant, Playfair Display or Georgia. Give it your own typeface with `--pbx-editorial-font` in your CSS.
+
 Optional `openInNewTab: true` opens product links in a new browser tab (`target="_blank"`).
 
 ### TypeScript — avoiding type errors

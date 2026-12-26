@@ -5,6 +5,7 @@ import type {
   ProductCardDesign,
   ProductCardStyle,
   ProductGridLayout,
+  ProductImageShape,
   ProductMobileColumns,
 } from '../../../../types'
 import ModalFilterChip from '../../../Modals/ModalFilterChip.vue'
@@ -13,6 +14,7 @@ import LinkStyleSettingsPanel from './LinkStyleSettingsPanel.vue'
 import {
   PRODUCT_CARD_DESIGN_OPTIONS,
   PRODUCT_CARD_STYLE_OPTIONS,
+  PRODUCT_IMAGE_SHAPE_OPTIONS,
   PRODUCT_LAYOUT_OPTIONS,
   PRODUCT_MOBILE_COLUMN_OPTIONS,
 } from '../../../../utils/builder/product-section-options'
@@ -22,6 +24,7 @@ const mobileColumns = defineModel<ProductMobileColumns>('mobileColumns', { requi
 const cardDesign = defineModel<ProductCardDesign>('cardDesign', { required: true })
 const cardStyle = defineModel<ProductCardStyle>('cardStyle', { required: true })
 const roundedImages = defineModel<boolean>('roundedImages', { required: true })
+const imageShape = defineModel<ProductImageShape>('imageShape', { default: 'square' })
 const openInNewTab = defineModel<boolean>('openInNewTab', { required: true })
 const buttonStyle = defineModel<ProductButtonStyle>('buttonStyle', { required: true })
 const roundedButtons = defineModel<boolean>('roundedButtons', { required: true })
@@ -195,6 +198,17 @@ watch(layout, (value) => {
           <p class="pbx-productSettingsSectionDesc">
             {{ translate('Photo appearance on each card') }}
           </p>
+        </div>
+        <div class="pbx-productSettingsSectionChips pbx-mb-3">
+          <ModalFilterChip
+            v-for="option in PRODUCT_IMAGE_SHAPE_OPTIONS"
+            :key="option.value"
+            :icon="option.iconKey"
+            :label="translate(option.labelKey)"
+            :hint="translate(option.hintKey)"
+            :active="imageShape === option.value"
+            @click="imageShape = option.value"
+          />
         </div>
         <div class="pbx-productSettingsToggleList">
           <div class="pbx-productSettingsToggleRow">

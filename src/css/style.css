@@ -217,6 +217,72 @@
   }
 
   /*
+   * Typeface and alignment of the Editorial and Bold card designs. Weak selectors,
+   * so a font or colour people choose for a text still wins. A host can give its own serif.
+   */
+  :where(.pbx-product-card-design-editorial) .pbx-product-card-title {
+    font-family: var(
+      --pbx-editorial-font,
+      Cormorant,
+      'Cormorant Garamond',
+      'Playfair Display',
+      Georgia,
+      serif
+    );
+    line-height: 1.2;
+  }
+
+  :where(.pbx-product-card-design-bold) .pbx-product-card-title {
+    line-height: 1.1;
+  }
+
+  #pagebuilder .pbx-product-card-design-editorial .pbx-product-card-title p,
+  #pagebuilder .pbx-product-card-design-bold .pbx-product-card-title p {
+    line-height: inherit;
+  }
+
+  :where(.pbx-product-card-design-editorial) .pbx-product-card-body {
+    text-align: center;
+  }
+
+  #pagebuilder .pbx-product-card-design-editorial .pbx-product-card-price-row {
+    justify-content: center;
+  }
+
+  #pagebuilder .pbx-product-card-design-editorial .pbx-product-card-cta {
+    margin-inline: auto;
+  }
+
+  /* Without a frame around the card, the button starts where the text does. */
+  :is(#pagebuilder .pbx-product-card-design-minimal, #pagebuilder .pbx-product-card-design-bold)
+    .pbx-product-card-cta {
+    padding-inline: 0;
+  }
+
+  /*
+   * Cards without their own background on a dark page: the text gets the colour of
+   * the page, and a button in a dark colour does not disappear.
+   */
+  #pagebuilder.pbx-text-white .pbx-product-card:not([class*='pbx-bg-white']) .pbx-product-card-body,
+  #pagebuilder.pbx-text-white .pbx-product-card:not([class*='pbx-bg-white']) .pbx-product-card-title,
+  #pagebuilder.pbx-text-white .pbx-product-card:not([class*='pbx-bg-white']) .pbx-product-card-price {
+    color: inherit;
+  }
+
+  #pagebuilder.pbx-text-white
+    .pbx-product-card:not([class*='pbx-bg-white'])
+    :is(.pbx-product-card-badge, .pbx-product-card-description, .pbx-product-card-compare) {
+    color: inherit;
+    opacity: 0.75;
+  }
+
+  #pagebuilder.pbx-text-white
+    .pbx-product-card:not([class*='pbx-bg-white'])
+    .pbx-product-card-cta-link[class*='pbx-justify-center'] {
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.6);
+  }
+
+  /*
    * A product that stands alone fills the width: its whole picture with the text
    * next to it (below it on phones). Whatever number of columns the row has, so
    * a row does not get an empty side when only one product is left in it.

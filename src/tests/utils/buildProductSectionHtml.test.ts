@@ -112,6 +112,40 @@ describe('buildProductSectionHtml', () => {
     expect(html).toContain('product-card-price text-base font-medium')
   })
 
+  it('has editorial and bold designs with sharp corners', () => {
+    const editorial = buildProductSectionHtml(sample, 'grid-3', 'Products', {
+      cardDesign: 'editorial',
+      cardStyle: 'bordered',
+    })
+    expect(editorial).toContain('data-pbx-product-card-design="editorial"')
+    expect(editorial).toContain('product-card-title text-2xl font-normal')
+    expect(editorial).toContain('rounded-none border')
+    expect(editorial).not.toContain('rounded-2xl')
+    const bold = buildProductSectionHtml(sample, 'grid-3', 'Products', { cardDesign: 'bold' })
+    expect(bold).toContain('product-card-design-bold')
+    expect(bold).toContain('product-card-title text-xl font-extrabold uppercase')
+    expect(buildProductSectionHtml(sample, 'grid-3', 'P', { cardDesign: 'toString' })).toContain(
+      'data-pbx-product-card-design="classic"',
+    )
+  })
+
+  it('keeps tall photos when other settings change', () => {
+    const withPhoto = [{ ...sample[0], image: '/a.jpg' }]
+    expect(buildProductSectionHtml(withPhoto, 'grid-2')).toContain('aspect-square')
+    const holder = document.createElement('div')
+    holder.innerHTML = buildProductSectionHtml(withPhoto, 'grid-2', 'Products', {
+      imageShape: 'tall',
+    })
+    const section = holder.firstElementChild as HTMLElement
+    expect(section.innerHTML).toContain('aspect-[3/4]')
+    const options = parseProductSectionFromElement(section)
+    expect(options.imageShape).toBe('tall')
+    applyProductSectionOptionsToElement(section, { ...options, cardDesign: 'editorial' })
+    expect(section.querySelector('img')?.className).toContain('aspect-[3/4]')
+    section.removeAttribute('data-pbx-product-image-shape')
+    expect(parseProductSectionFromElement(section).imageShape).toBe('square')
+  })
+
   it('uses two columns on mobile when mobileColumns is 2', () => {
     const html = buildProductSectionHtml(sample, 'grid-4', 'Products', {
       mobileColumns: 2,

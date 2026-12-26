@@ -5797,6 +5797,7 @@ export class PageBuilderService {
       cardStyle: options.cardStyle,
       cardDesign: options.cardDesign,
       roundedImages: options.roundedImages,
+      imageShape: options.imageShape,
       openInNewTab: options.openInNewTab,
       buttonStyle: options.buttonStyle,
       roundedButtons: options.roundedButtons,

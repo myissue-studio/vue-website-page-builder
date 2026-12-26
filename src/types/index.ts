@@ -70,7 +70,15 @@ export type ProductGridLayout = 'grid-1' | 'grid-2' | 'grid-3' | 'grid-4' | 'gri
 export type ProductCardStyle = 'minimal' | 'bordered' | 'shadow' | 'elevated' | (string & {})
 
 /** Product card layout/typography preset (orthogonal to border/shadow Card style). */
-export type ProductCardDesign = 'classic' | 'modern' | 'minimal' | (string & {})
+export type ProductCardDesign =
+  | 'classic'
+  | 'modern'
+  | 'minimal'
+  | 'editorial'
+  | 'bold'
+  | (string & {})
+
+export type ProductImageShape = 'square' | 'tall' | (string & {})
 
 export type ProductButtonStyle = 'text' | 'button' | (string & {})
 
@@ -83,6 +91,8 @@ export interface ProductSectionOptions {
   /** Layout/typography preset for product cards */
   cardDesign?: ProductCardDesign
   roundedImages?: boolean
+  /** Square photos, or tall (3:4) ones for clothes and people */
+  imageShape?: ProductImageShape
   openInNewTab?: boolean
   /** Product CTA appearance: plain text link or button style */
   buttonStyle?: ProductButtonStyle
@@ -106,6 +116,8 @@ export interface InsertProductsOptions {
   cardDesign?: ProductCardDesign
   /** Adds rounded corners to product images */
   roundedImages?: boolean
+  /** Square photos, or tall (3:4) ones for clothes and people */
+  imageShape?: ProductImageShape
   /** Adds target="_blank" rel="noopener noreferrer" to product links */
   openInNewTab?: boolean
   /** Product CTA appearance: plain text link or button style */

@@ -4,14 +4,17 @@ import type {
   ProductCardDesign,
   ProductCardStyle,
   ProductGridLayout,
+  ProductImageShape,
 } from '../../types'
 import {
   buildProductCardClass,
   buildProductCtaAnchorClass,
   buildProductGridClass,
+  buildProductImageClass,
   getProductCardDesignParts,
   getProductImageWrapClass,
   normalizeCardDesign,
+  normalizeImageShape,
   PRODUCT_CONTENT_HIDDEN_ATTR,
 } from './product-section-options'
 
@@ -27,6 +30,7 @@ export interface BuildProductSectionStyleOptions {
   cardStyle?: ProductCardStyle
   cardDesign?: ProductCardDesign
   roundedImages?: boolean
+  imageShape?: ProductImageShape
   openInNewTab?: boolean
   buttonStyle?: ProductButtonStyle
   roundedButtons?: boolean
@@ -101,7 +105,7 @@ function renderProductCard(
 
   let imageHtml = ''
   if (imageSrc) {
-    const imgTag = `<img class="${design.image} " src="${imageSrc}" alt="${imageAlt}">`
+    const imgTag = `<img class="${buildProductImageClass(cardDesign, styleOptions.imageShape)} " src="${imageSrc}" alt="${imageAlt}">`
     imageHtml = url
       ? `<div class="${imageWrapClass}"${productContentHiddenAttr(hideImage)} data-pb-no-inline-text><a${linkHref}${linkDataHref}${linkAttrs}>${imgTag}</a></div>`
       : `<div class="${imageWrapClass}"${productContentHiddenAttr(hideImage)} data-pb-no-inline-text>${imgTag}</div>`
@@ -212,7 +216,7 @@ export function buildProductSectionHtml(
     .join('\n')
   const gridClass = buildProductGridClass(layout, mobileColumns)
 
-  return `<section data-component-title="${escapeHtml(sectionTitle)}" data-pbx-product-section="true" data-pbx-product-ids="${escapeHtml(productIds)}" data-pbx-product-layout="${escapeHtml(String(layout))}" data-pbx-product-mobile-cols="${mobileColumns}" data-pbx-product-card-style="${escapeHtml(cardStyle)}" data-pbx-product-card-design="${escapeHtml(cardDesign)}" data-pbx-product-rounded-images="${roundedImages ? 'true' : 'false'}" data-pbx-product-open-in-new-tab="${openInNewTab ? 'true' : 'false'}" data-pbx-product-button-style="${escapeHtml(buttonStyle)}" data-pbx-product-rounded-buttons="${roundedButtons ? 'true' : 'false'}" data-pbx-product-hide-price="${hidePrice ? 'true' : 'false'}" data-pbx-product-hide-image="${hideImage ? 'true' : 'false'}" data-pbx-product-hide-button="${hideButton ? 'true' : 'false'}" data-pbx-product-hide-links="${hideLinks ? 'true' : 'false'}">
+  return `<section data-component-title="${escapeHtml(sectionTitle)}" data-pbx-product-section="true" data-pbx-product-ids="${escapeHtml(productIds)}" data-pbx-product-layout="${escapeHtml(String(layout))}" data-pbx-product-mobile-cols="${mobileColumns}" data-pbx-product-card-style="${escapeHtml(cardStyle)}" data-pbx-product-card-design="${escapeHtml(cardDesign)}" data-pbx-product-rounded-images="${roundedImages ? 'true' : 'false'}" data-pbx-product-image-shape="${normalizeImageShape(styleOptions.imageShape)}" data-pbx-product-open-in-new-tab="${openInNewTab ? 'true' : 'false'}" data-pbx-product-button-style="${escapeHtml(buttonStyle)}" data-pbx-product-rounded-buttons="${roundedButtons ? 'true' : 'false'}" data-pbx-product-hide-price="${hidePrice ? 'true' : 'false'}" data-pbx-product-hide-image="${hideImage ? 'true' : 'false'}" data-pbx-product-hide-button="${hideButton ? 'true' : 'false'}" data-pbx-product-hide-links="${hideLinks ? 'true' : 'false'}">
 <div class="pbx-py-8 pbx-px-4"><div class="pbx-mx-auto pbx-max-w-7xl"><div class="${gridClass}" data-pbx-product-grid="true">
 ${cards}
 </div></div></div>
