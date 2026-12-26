@@ -662,7 +662,7 @@
   "Button design": "Design du bouton",
   "Use brand-color button CTA": "Utiliser un bouton CTA aux couleurs de la marque",
   "Rounded buttons": "Boutons arrondis",
-  "Use rounded corners for CTA buttons": "Utiliser des coins arrondis pour les boutons CTA",
+  "Off makes the buttons square": "Désactivé, les boutons sont carrés",
   "Button links": "Liens des boutons",
   "Link behavior on helper button components": "Comportement des liens sur les composants bouton d’aide",
   "No additional settings for this category": "Aucun paramètre supplémentaire pour cette catégorie",

@@ -4,6 +4,7 @@ import { buildProductSectionHtml } from '../../utils/builder/product-section-htm
 import {
   applyProductSectionOptionsToElement,
   findElementByBuilderClass,
+  parseProductSectionFromElement,
   PRODUCT_CONTENT_HIDDEN_ATTR,
 } from '../../utils/builder/product-section-options'
 import type { PageBuilderProduct } from '../../types'
@@ -22,6 +23,25 @@ describe('buildProductSectionHtml', () => {
       buttonText: 'Buy',
     },
   ]
+
+  it('makes square buttons when rounded buttons are off, also after a change', () => {
+    const build = (roundedButtons: boolean) =>
+      buildProductSectionHtml(sample, 'grid-3', 'Products', { buttonStyle: 'button', roundedButtons })
+    expect(build(true)).toContain('rounded-full')
+    expect(build(false)).toContain('rounded-none')
+    expect(build(false)).not.toContain('rounded-full')
+
+    const wrap = document.createElement('div')
+    wrap.innerHTML = build(true)
+    const section = wrap.querySelector('section') as HTMLElement
+    applyProductSectionOptionsToElement(section, {
+      ...parseProductSectionFromElement(section),
+      roundedButtons: false,
+    })
+    expect(section.querySelector('.pbx-product-card-cta-link')?.className).toContain(
+      'pbx-rounded-none',
+    )
+  })
 
   it('renders wrapper divs with typography classes for each product field', () => {
     const html = buildProductSectionHtml(sample, 'grid-3')

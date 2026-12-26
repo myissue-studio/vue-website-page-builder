@@ -662,7 +662,7 @@
   "Button design": "Дизайн кнопки",
   "Use brand-color button CTA": "Использовать кнопку CTA фирменного цвета",
   "Rounded buttons": "Скруглённые кнопки",
-  "Use rounded corners for CTA buttons": "Использовать скруглённые углы для кнопок CTA",
+  "Off makes the buttons square": "Если выключено, кнопки прямоугольные",
   "Button links": "Ссылки кнопок",
   "Link behavior on helper button components": "Поведение ссылок в вспомогательных компонентах кнопок",
   "No additional settings for this category": "Нет дополнительных настроек для этой категории",

@@ -253,7 +253,7 @@ export function buildProductCtaAnchorClass(
       'bg-myPrimaryButtonColor',
       'text-myPrimaryButtonTextColor',
       'hover:text-myPrimaryButtonTextColor',
-      roundedButtons ? 'rounded-full' : 'rounded-md',
+      roundedButtons ? 'rounded-full' : 'rounded-none',
     ].join(' ')
   }
 

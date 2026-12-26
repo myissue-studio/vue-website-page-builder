@@ -217,6 +217,60 @@
   }
 
   /*
+   * A product that stands alone fills the width: its whole picture with the text
+   * next to it (below it on phones). Whatever number of columns the row has, so
+   * a row does not get an empty side when only one product is left in it.
+   */
+  #pagebuilder [data-pbx-product-grid] > .pbx-product-card:only-child {
+    grid-column: 1 / -1;
+  }
+
+  #pagebuilder [data-pbx-product-grid] > .pbx-product-card:only-child .pbx-product-card-image img {
+    aspect-ratio: auto;
+    height: auto;
+    max-height: 48rem;
+  }
+
+  #pagebuilder [data-pbx-product-grid] > .pbx-product-card:only-child .pbx-product-card-title {
+    min-height: 0;
+    font-size: 1.75rem;
+    line-height: 1.2;
+  }
+
+  #pagebuilder [data-pbx-product-grid] > .pbx-product-card:only-child .pbx-product-card-title p {
+    line-height: inherit;
+  }
+
+  #pagebuilder [data-pbx-product-grid] > .pbx-product-card:only-child .pbx-product-card-description {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  @media (min-width: 640px) {
+    #pagebuilder [data-pbx-product-grid] > .pbx-product-card:only-child {
+      flex-direction: row;
+      align-items: center;
+      gap: clamp(1.5rem, 5vw, 5rem);
+    }
+
+    #pagebuilder [data-pbx-product-grid] > .pbx-product-card:only-child .pbx-product-card-image {
+      width: 50%;
+    }
+
+    #pagebuilder [data-pbx-product-grid] > .pbx-product-card:only-child .pbx-product-card-meta {
+      flex: none;
+    }
+
+    #pagebuilder [data-pbx-product-grid] > .pbx-product-card:only-child .pbx-product-card-title {
+      font-size: clamp(1.75rem, 3vw, 2.5rem);
+    }
+
+    #pagebuilder [data-pbx-product-grid] > .pbx-product-card:only-child .pbx-product-card-footer {
+      margin-top: 1rem;
+    }
+  }
+
+  /*
    * Brand / button colors — RGB channels on :root via PageBuilder when
    * settings.brandColor / settings.buttonColor / settings.buttonTextColor are provided.
    * brandColor → myPrimaryLinkColor (builder chrome via .pbx-editChromeActive / .pbx-editChromeButton);

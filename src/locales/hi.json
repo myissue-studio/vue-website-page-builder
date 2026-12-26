@@ -662,7 +662,7 @@
   "Button design": "बटन डिज़ाइन",
   "Use brand-color button CTA": "ब्रांड रंग वाले CTA बटन का उपयोग करें",
   "Rounded buttons": "गोलाकार बटन",
-  "Use rounded corners for CTA buttons": "CTA बटनों के लिए गोल कोने उपयोग करें",
+  "Off makes the buttons square": "बंद करने पर बटन चौकोर हो जाते हैं",
   "Button links": "बटन लिंक",
   "Link behavior on helper button components": "हेल्पर बटन घटकों पर लिंक व्यवहार",
   "No additional settings for this category": "इस श्रेणी के लिए कोई अतिरिक्त सेटिंग नहीं",

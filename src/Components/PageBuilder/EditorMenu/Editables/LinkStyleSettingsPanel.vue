@@ -70,7 +70,7 @@ withDefaults(
             {{ translate('Rounded buttons') }}
           </p>
           <p class="pbx-m-0 pbx-text-xs pbx-text-gray-500">
-            {{ translate('Use rounded corners for CTA buttons') }}
+            {{ translate('Off makes the buttons square') }}
           </p>
         </div>
         <ToggleInput v-model="roundedButtons" />

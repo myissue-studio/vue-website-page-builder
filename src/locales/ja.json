@@ -662,7 +662,7 @@
   "Button design": "ボタンデザイン",
   "Use brand-color button CTA": "ブランドカラーのCTAボタンを使う",
   "Rounded buttons": "角丸ボタン",
-  "Use rounded corners for CTA buttons": "CTAボタンに角丸を使う",
+  "Off makes the buttons square": "オフにするとボタンが四角になります",
   "Button links": "ボタンリンク",
   "Link behavior on helper button components": "ヘルパーボタンコンポーネントのリンク動作",
   "No additional settings for this category": "このカテゴリに追加設定はありません",

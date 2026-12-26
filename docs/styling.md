@@ -169,7 +169,7 @@ In **Add Components to Page** under **Helper Components → Category: Buttons**,
 
 - **Text link**: renders helper buttons as text-only links with brand link color.
 - **Button design**: renders helper buttons with brand background and white text.
-- **Rounded buttons**: toggle full-rounded vs standard rounded corners for button design.
+- **Rounded buttons**: toggle full-rounded vs square corners for button design.
 
 This matches the product CTA styling behavior and keeps contrast readable on brand-colored button backgrounds.
 

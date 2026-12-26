@@ -662,7 +662,7 @@
   "Button design": "تصميم الزر",
   "Use brand-color button CTA": "استخدام زر دعوة بلون العلامة",
   "Rounded buttons": "أزرار مستديرة",
-  "Use rounded corners for CTA buttons": "استخدام زوايا مستديرة لأزرار الدعوة",
+  "Off makes the buttons square": "عند الإيقاف تصبح الأزرار مربعة",
   "Button links": "روابط الأزرار",
   "Link behavior on helper button components": "سلوك الرابط في مكوّنات أزرار المساعدة",
   "No additional settings for this category": "لا توجد إعدادات إضافية لهذه الفئة",
