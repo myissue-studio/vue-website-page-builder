@@ -2096,6 +2096,19 @@
     min-width: 1.875rem;
   }
 
+  /* In a window on a phone all buttons and the language still fit on the second line */
+  #pagebuilder-navbar .pbx-navbarCenter,
+  #pagebuilder-navbar .pbx-navbarEnd > .pbx-navbarCluster {
+    gap: 0;
+  }
+
+  #pagebuilder-navbar .pbx-navbarCenter > .pbx-navbarUtilityButton,
+  #pagebuilder-navbar .pbx-navbarEnd > .pbx-navbarCluster > .pbx-navbarUtilityButton {
+    width: 2rem;
+    min-width: 2rem;
+    padding: 0;
+  }
+
   /* Everybody knows who they are: the room is for the buttons */
   #pagebuilder-navbar .pbx-navbarAvatar {
     display: none;
