@@ -733,5 +733,12 @@
   "Open in a new tab": "Открыть в новой вкладке",
   "Delete this temporary link": "Удалить эту временную ссылку",
   "Unsaved changes": "Unsaved changes",
-  "Saving...": "Saving..."
+  "Saving...": "Saving...",
+  "Line up pictures": "Выровнять изображения",
+  "Line up all pictures": "Выровнять все изображения",
+  "Takes away the extra space": "Убирает лишние отступы",
+  "The pictures in this row are not in line": "Изображения в этом ряду не выровнены",
+  "The pictures are in line": "Изображения выровнены",
+  "All pictures are in line already": "Все изображения уже выровнены",
+  "Line up pictures description": "Соседние изображения снова начинаются на одной высоте. Убираются только лишние отступы, остальная страница не меняется."
 }

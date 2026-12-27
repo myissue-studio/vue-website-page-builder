@@ -733,5 +733,12 @@
   "Open in a new tab": "In neuem Tab öffnen",
   "Delete this temporary link": "Diesen temporären Link löschen",
   "Unsaved changes": "Unsaved changes",
-  "Saving...": "Saving..."
+  "Saving...": "Saving...",
+  "Line up pictures": "Bilder ausrichten",
+  "Line up all pictures": "Alle Bilder ausrichten",
+  "Takes away the extra space": "Entfernt den zusätzlichen Abstand",
+  "The pictures in this row are not in line": "Die Bilder in dieser Reihe sind nicht ausgerichtet",
+  "The pictures are in line": "Die Bilder sind ausgerichtet",
+  "All pictures are in line already": "Alle Bilder sind bereits ausgerichtet",
+  "Line up pictures description": "Bilder nebeneinander beginnen wieder auf gleicher Höhe. Nur der zusätzliche Abstand wird entfernt, der Rest der Seite bleibt."
 }

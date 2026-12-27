@@ -733,5 +733,12 @@
   "Open in a new tab": "فتح في تبويب جديد",
   "Delete this temporary link": "حذف هذا الرابط المؤقت",
   "Unsaved changes": "Unsaved changes",
-  "Saving...": "Saving..."
+  "Saving...": "Saving...",
+  "Line up pictures": "محاذاة الصور",
+  "Line up all pictures": "محاذاة كل الصور",
+  "Takes away the extra space": "يزيل المسافة الزائدة",
+  "The pictures in this row are not in line": "الصور في هذا الصف غير متحاذية",
+  "The pictures are in line": "الصور متحاذية",
+  "All pictures are in line already": "كل الصور متحاذية بالفعل",
+  "Line up pictures description": "تبدأ الصور المتجاورة من الارتفاع نفسه من جديد. تُزال المسافة الزائدة فقط، ويبقى باقي الصفحة كما هو."
 }

@@ -733,5 +733,12 @@
   "Open in a new tab": "新しいタブで開く",
   "Delete this temporary link": "この一時リンクを削除",
   "Unsaved changes": "Unsaved changes",
-  "Saving...": "Saving..."
+  "Saving...": "Saving...",
+  "Line up pictures": "画像を揃える",
+  "Line up all pictures": "すべての画像を揃える",
+  "Takes away the extra space": "余分な余白を取り除きます",
+  "The pictures in this row are not in line": "この行の画像は揃っていません",
+  "The pictures are in line": "画像が揃いました",
+  "All pictures are in line already": "すべての画像はすでに揃っています",
+  "Line up pictures description": "並んだ画像が再び同じ高さから始まります。余分な余白だけを取り除き、ページの他の部分は変わりません。"
 }

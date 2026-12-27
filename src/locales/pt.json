@@ -733,5 +733,12 @@
   "Open in a new tab": "Abrir num novo separador",
   "Delete this temporary link": "Eliminar este link temporário",
   "Unsaved changes": "Unsaved changes",
-  "Saving...": "Saving..."
+  "Saving...": "Saving...",
+  "Line up pictures": "Alinhar imagens",
+  "Line up all pictures": "Alinhar todas as imagens",
+  "Takes away the extra space": "Remove o espaço extra",
+  "The pictures in this row are not in line": "As imagens desta linha não estão alinhadas",
+  "The pictures are in line": "As imagens estão alinhadas",
+  "All pictures are in line already": "Todas as imagens já estão alinhadas",
+  "Line up pictures description": "As imagens lado a lado voltam a começar à mesma altura. Só o espaço extra é removido, o resto da página não muda."
 }

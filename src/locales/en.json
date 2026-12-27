@@ -731,5 +731,12 @@
   "Remove this temporary preview permanently?": "Remove this temporary preview permanently?",
   "Copy the preview URL": "Copy the preview URL",
   "Open in a new tab": "Open in a new tab",
-  "Delete this temporary link": "Delete this temporary link"
+  "Delete this temporary link": "Delete this temporary link",
+  "Line up pictures": "Line up pictures",
+  "Line up all pictures": "Line up all pictures",
+  "Takes away the extra space": "Takes away the extra space",
+  "The pictures in this row are not in line": "The pictures in this row are not in line",
+  "The pictures are in line": "The pictures are in line",
+  "All pictures are in line already": "All pictures are in line already",
+  "Line up pictures description": "Pictures next to each other start at the same height again. Only the extra padding and margin goes, all the rest of the page stays."
 }

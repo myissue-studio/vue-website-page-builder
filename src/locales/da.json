@@ -731,5 +731,12 @@
   "Remove this temporary preview permanently?": "Fjern denne midlertidige forhåndsvisning permanent?",
   "Copy the preview URL": "Kopiér forhåndsvisnings-URL",
   "Open in a new tab": "Åbn i en ny fane",
-  "Delete this temporary link": "Slet dette midlertidige link"
+  "Delete this temporary link": "Slet dette midlertidige link",
+  "Line up pictures": "Ret billeder ind",
+  "Line up all pictures": "Ret alle billeder ind",
+  "Takes away the extra space": "Fjerner den ekstra afstand",
+  "The pictures in this row are not in line": "Billederne i denne række står ikke på linje",
+  "The pictures are in line": "Billederne står på linje",
+  "All pictures are in line already": "Alle billeder står allerede på linje",
+  "Line up pictures description": "Billeder ved siden af hinanden starter igen i samme højde. Kun den ekstra afstand fjernes, resten af siden forbliver, som den er."
 }

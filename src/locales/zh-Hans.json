@@ -733,5 +733,12 @@
   "Open in a new tab": "在新标签页打开",
   "Delete this temporary link": "删除此临时链接",
   "Unsaved changes": "Unsaved changes",
-  "Saving...": "Saving..."
+  "Saving...": "Saving...",
+  "Line up pictures": "对齐图片",
+  "Line up all pictures": "对齐所有图片",
+  "Takes away the extra space": "去除多余的间距",
+  "The pictures in this row are not in line": "此行的图片没有对齐",
+  "The pictures are in line": "图片已对齐",
+  "All pictures are in line already": "所有图片都已对齐",
+  "Line up pictures description": "相邻的图片重新从同一高度开始。只去除多余的间距，页面其余部分保持不变。"
 }

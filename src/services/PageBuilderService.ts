@@ -20,6 +20,11 @@ import tailwindColors from '../utils/builder/tailwind-colors'
 import tailwindOpacities from '../utils/builder/tailwind-opacities'
 import tailwindFontStyles from '../utils/builder/tailwind-font-styles'
 import tailwindPaddingAndMargin from '../utils/builder/tailwind-padding-margin'
+import {
+  findUnevenPictureRow,
+  findUnevenPictureRows,
+  lineUpPictureRow,
+} from '../utils/builder/line-up-pictures'
 import tailwindBorderRadius from '../utils/builder/tailwind-border-radius'
 import tailwindBorderStyleWidthPlusColor from '../utils/builder/tailwind-border-style-width-color'
 import tailwindImage from '../utils/builder/tailwind-image'
@@ -2099,6 +2104,29 @@ export class PageBuilderService {
 
     this.pageBuilderStateStore.setElement(element)
     await this.handleAutoSave()
+  }
+
+  /** The selected picture stands in a row where they are not in line. */
+  public isSelectedPictureRowUneven(): boolean {
+    return findUnevenPictureRow(this.getElement.value) !== null
+  }
+
+  /**
+   * Takes away the extra padding and margin that make pictures in a row float around.
+   *
+   * @returns how many rows changed
+   */
+  public async lineUpPictures(scope: 'selection' | 'page'): Promise<number> {
+    const canvas = this.getBuilderCanvasElement()
+    const selected = findUnevenPictureRow(this.getElement.value)
+    const rows = scope === 'page' ? (canvas ? findUnevenPictureRows(canvas) : []) : [selected]
+    const changed = rows.filter((row) => row && lineUpPictureRow(row)).length
+    if (changed) {
+      // The panel shows the spacing of the selected element.
+      await this.initializeElementStyles()
+      await this.handleAutoSave()
+    }
+    return changed
   }
 
   public getSelectedImageAltText(): string {
