@@ -18,7 +18,6 @@ import FloatingSidePanel from '../Components/Overlays/FloatingSidePanel.vue'
 import { useTranslations } from '../composables/useTranslations'
 import { getPageBuilder } from '../composables/usePageBuilder'
 import UndoRedo from '../Components/PageBuilder/UndoRedo/UndoRedo.vue'
-import LayersIcon from '../Components/Icons/LayersIcon.vue'
 import PreviewDesktopIcon from '../Components/Icons/PreviewDesktopIcon.vue'
 import HtmlCodeViewerModal from '../Components/PageBuilder/EditorMenu/Editables/HtmlCodeViewerModal.vue'
 import HtmlEditorModal from '../Components/PageBuilder/EditorMenu/Editables/HtmlEditorModal.vue'
@@ -50,7 +49,6 @@ import {
   clearPageBuilderButtonColor,
   clearPageBuilderButtonTextColor,
 } from '../utils/builder/apply-brand-color'
-import ShoppingIcon from '@/Components/Icons/ShoppingIcon.vue'
 import { formatAddedBlocksMessage } from '../utils/builder/formatted-text-to-components'
 
 const pageBuilderService = getPageBuilder()
@@ -1426,7 +1424,7 @@ onBeforeUnmount(() => {
         <div class="pbx-navbarCluster pbx-navbarCenter">
           <button
             type="button"
-            class="pbx-navbarUtilityButton"
+            class="pbx-navbarUtilityButton pbx-navbarAdd"
             :aria-label="translate('Add components')"
             :title="translate('Add components')"
             @click="
@@ -1436,7 +1434,7 @@ onBeforeUnmount(() => {
               }
             "
           >
-            <LayersIcon />
+            <span class="material-symbols-outlined" aria-hidden="true">add</span>
             <span class="pbx-navbarLabel">{{ translate('Add') }}</span>
           </button>
           <button
@@ -1447,7 +1445,7 @@ onBeforeUnmount(() => {
             :title="translate('Add products')"
             @click="toggleProductLibraryModal"
           >
-            <ShoppingIcon />
+            <span class="material-symbols-outlined" aria-hidden="true">shopping_bag</span>
             <span class="pbx-navbarLabel">{{ translate('Products') }}</span>
           </button>
           <button
@@ -1460,7 +1458,7 @@ onBeforeUnmount(() => {
             :aria-expanded="previewMenuOpen"
             @click="previewMenuOpen = !previewMenuOpen"
           >
-            <PreviewDesktopIcon />
+            <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
             <span class="pbx-navbarLabel">{{ translate('Preview') }}</span>
           </button>
         </div>
@@ -1653,50 +1651,43 @@ onBeforeUnmount(() => {
             data-pbx-insert-btn
             data-pb-no-select
           >
-            <div
-              class="pbx-flex pbx-flex-col sm:pbx-flex-row pbx-justify-center pbx-w-full pbx-absolute pbx-items-center pbx-gap-3"
-            >
-              <div
-                @click="openPasteTextModal"
-                class="pbx-py-4 pbx-px-4 pbx-my-4 pbx-rounded-full pbx-bg-gray-100 pbx-text-gray-600 pbx-flex pbx-items-center pbx-justify-center hover:pbx-text-white hover:pbx-bg-gray-900 pbx-cursor-pointer"
-              >
-                <div class="pbx-flex pbx-items-center pbx-gap-2">
-                  <span class="material-symbols-outlined">content_paste</span>
-                  <span
-                    class="pbx-font-medium pbx-break-words lg:pbx-text-lg md:pbx-text-lg pbx-text-base pbx-font-sans"
-                  >
-                    {{ translate('Paste your text') }}
-                  </span>
-                </div>
-              </div>
-              <div
-                @click="handleInsertButtonClick(0)"
-                class="pbx-py-4 pbx-px-4 pbx-my-4 pbx-rounded-full pbx-bg-gray-100 pbx-text-gray-600 pbx-flex pbx-items-center pbx-justify-center hover:pbx-text-white hover:pbx-bg-gray-900 pbx-cursor-pointer"
-              >
-                <div class="pbx-flex pbx-items-center pbx-gap-2">
-                  <LayersIcon></LayersIcon>
-
-                  <span
-                    class="pbx-font-medium pbx-break-words lg:pbx-text-lg md:pbx-text-lg pbx-text-base pbx-font-sans"
-                  >
-                    {{ translate('Add new Components') }}
-                  </span>
-                </div>
-              </div>
-              <div
+            <div class="pbx-startChoices">
+              <button type="button" class="pbx-startChoice" @click="openPasteTextModal">
+                <span class="pbx-startChoiceIcon material-symbols-outlined" aria-hidden="true"
+                  >content_paste</span
+                >
+                <span class="pbx-startChoiceText">
+                  <span class="pbx-startChoiceTitle">{{ translate('Paste your text') }}</span>
+                  <span class="pbx-startChoiceHint">{{
+                    translate('Paste from Word, Docs, or ChatGPT')
+                  }}</span>
+                </span>
+              </button>
+              <button type="button" class="pbx-startChoice" @click="handleInsertButtonClick(0)">
+                <span class="pbx-startChoiceIcon material-symbols-outlined" aria-hidden="true"
+                  >add</span
+                >
+                <span class="pbx-startChoiceText">
+                  <span class="pbx-startChoiceTitle">{{ translate('Add components') }}</span>
+                  <span class="pbx-startChoiceHint">{{
+                    translate('Text, pictures and buttons')
+                  }}</span>
+                </span>
+              </button>
+              <button
                 v-if="showProductsFeature"
+                type="button"
+                class="pbx-startChoice"
                 @click="handleInsertProductButtonClick(0)"
-                class="pbx-py-4 pbx-px-4 pbx-my-4 pbx-rounded-full pbx-bg-gray-100 pbx-text-gray-600 pbx-flex pbx-items-center pbx-justify-center hover:pbx-text-white hover:pbx-bg-gray-900 pbx-cursor-pointer"
               >
-                <div class="pbx-flex pbx-items-center pbx-gap-2">
-                  <ShoppingIcon />
-                  <span
-                    class="pbx-font-medium pbx-break-words lg:pbx-text-lg md:pbx-text-lg pbx-text-base pbx-font-sans"
-                  >
-                    {{ translate('Products') }}
-                  </span>
-                </div>
-              </div>
+                <span class="pbx-startChoiceIcon material-symbols-outlined" aria-hidden="true"
+                  >shopping_bag</span
+                >
+                <span class="pbx-startChoiceText">
+                  <span class="pbx-startChoiceTitle">{{ translate('Products') }}</span>
+                  <span class="pbx-startChoiceHint">{{ translate('Show what you sell') }}</span>
+                </span>
+              </button>
             </div>
           </div>
 
@@ -1725,7 +1716,7 @@ onBeforeUnmount(() => {
                   class="pbx-select-none pbx-addsection-btn pbx-font-sans pbx-rounded-l-none pbx-bg-gray-100 pbx-text-gray-600 pbx-z-50 pbx-flex pbx-items-center pbx-justify-center hover:pbx-text-white hover:pbx-bg-gray-900 pbx-cursor-pointer pbx-border-l pbx-border-gray-200"
                 >
                   <div class="pbx-flex pbx-items-center">
-                    <ShoppingIcon />
+                    <span class="material-symbols-outlined" aria-hidden="true">shopping_bag</span>
                     <span v-if="false" class="lg:pbx-block pbx-hidden">
                       {{ translate('Products') }}</span
                     >
@@ -1770,7 +1761,7 @@ onBeforeUnmount(() => {
                     class="pbx-select-none pbx-addsection-btn pbx-font-sans pbx-rounded-l-none pbx-bg-gray-100 pbx-text-gray-600 pbx-z-50 pbx-flex pbx-items-center pbx-justify-center hover:pbx-text-white hover:pbx-bg-gray-900 pbx-cursor-pointer pbx-border-l pbx-border-gray-200"
                   >
                     <div class="pbx-flex pbx-items-center">
-                      <ShoppingIcon />
+                      <span class="material-symbols-outlined" aria-hidden="true">shopping_bag</span>
                       <span v-if="false" class="lg:pbx-block pbx-hidden">
                         {{ translate('Products') }}</span
                       >
