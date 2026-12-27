@@ -2091,6 +2091,16 @@
     padding-left: 0.25rem;
   }
 
+  #pagebuilder-navbar .pbx-navbarStart .pbx-navbarCluster .pbx-h-8.pbx-w-8 {
+    width: 1.875rem;
+    min-width: 1.875rem;
+  }
+
+  /* Everybody knows who they are: the room is for the buttons */
+  #pagebuilder-navbar .pbx-navbarAvatar {
+    display: none;
+  }
+
   /* The logo gives way first, so undo and redo stay clear of Publish */
   #pagebuilder-navbar .pbx-navbarInner {
     column-gap: 0.25rem;
