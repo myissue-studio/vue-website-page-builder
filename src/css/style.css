@@ -396,10 +396,12 @@
    * The wrapper sets overflow-x: clip to hide breakout scrollbars; at browser
    * zoom the calc(50% - 50vw) shift can push section content past the left
    * clip edge so headings/text (e.g. "Din …") become uneditable.
+   * The preview (data-builder-preview) is a window inside the builder, so it does the same.
    * Published HTML strips data-builder-canvas and keeps the vw rules above.
    */
   [data-builder-canvas].pbx-full-width-component section,
-  [data-builder-canvas] section.pbx-full-width-component {
+  [data-builder-canvas] section.pbx-full-width-component,
+  [data-builder-preview] section.pbx-full-width-component {
     width: 100%;
     max-width: 100%;
     margin-left: 0;

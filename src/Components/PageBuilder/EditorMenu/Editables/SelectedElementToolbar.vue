@@ -158,6 +158,13 @@ const openSliderSettings = () => {
   showSliderModal.value = true
 }
 
+/** Fewer images: the numbers of the ones at the end that Save takes away. */
+const sliderImagesToRemove = computed(() => {
+  const now = sliderSettingsBaseline.value?.imageCount ?? 0
+  const next = draftSliderImageCount.value
+  return Array.from({ length: Math.max(0, now - next) }, (_, i) => next + i + 1)
+})
+
 const closeSliderSettings = () => {
   showSliderModal.value = false
   sliderSettingsBaseline.value = null
@@ -459,8 +466,8 @@ const applySliderSettingsToDom = async () => {
     }
   })
 
-  // Always keep a full 2-up frame on the last step (e.g. slides 5+1).
-  syncSliderWrapClones(track, perView)
+  // With loop, keep a full 2-up frame on the last step (e.g. slides 5+1).
+  syncSliderWrapClones(track, perView, loop)
 
   const numsDiv = container.querySelector('.pbx-isl-nums') as HTMLElement | null
   const dotsDiv = numsDiv?.nextElementSibling as HTMLElement | null
@@ -512,7 +519,7 @@ const applySliderSettingsToDom = async () => {
   await pageBuilderService.refreshListeners()
   // The remount replaced the selected image: select it again, or the next change goes nowhere.
   const firstImage = track.querySelector('img')?.getAttribute('src')
-  if (firstImage) pageBuilderService.reselectSliderImageAfterRemount(firstImage)
+  if (firstImage) pageBuilderService.reselectSliderImageAfterRemount(firstImage, container)
 }
 
 const saveSliderSettings = async () => {
@@ -1239,9 +1246,7 @@ defineExpose({
             @click="openImageSettings"
             class="pbx-h-8 pbx-w-8 pbx-rounded-sm pbx-flex pbx-items-center pbx-justify-center pbx-aspect-square pbx-text-myPrimaryDarkGrayColor pbx-border pbx-border-gray-500 pbx-cursor-pointer pbx-transition-all pbx-duration-200 pbx-ease-in-out hover:pbx-shadow-md hover:pbx-text-yellow-500 focus-visible:pbx-ring-0 pbx-transition-transform pbx-duration-200"
             :class="
-              isImageSettingsOpen
-                ? 'pbx-editChromeActive'
-                : 'pbx-text-myPrimaryDarkGrayColor'
+              isImageSettingsOpen ? 'pbx-editChromeActive' : 'pbx-text-myPrimaryDarkGrayColor'
             "
             :title="translate('Image Settings')"
           >
@@ -1421,6 +1426,14 @@ defineExpose({
                         {{ n }}
                       </button>
                     </div>
+                    <p
+                      v-if="sliderImagesToRemove.length"
+                      role="status"
+                      class="pbx-text-xs pbx-font-medium pbx-text-red-600 pbx-mt-2 pbx-mb-0"
+                    >
+                      {{ translate('These images are removed when you save:') }}
+                      {{ sliderImagesToRemove.join(', ') }}
+                    </p>
                   </div>
 
                   <div>
@@ -1459,7 +1472,9 @@ defineExpose({
                 <div class="pbx-productSettingsToggleList">
                   <div class="pbx-productSettingsToggleRow">
                     <div class="pbx-flex pbx-flex-col pbx-gap-0.5 pbx-min-w-0">
-                      <p class="pbx-text-sm pbx-font-medium pbx-text-myPrimaryDarkGrayColor pbx-m-0">
+                      <p
+                        class="pbx-text-sm pbx-font-medium pbx-text-myPrimaryDarkGrayColor pbx-m-0"
+                      >
                         {{ translate('Auto Rotate') }}
                       </p>
                       <p class="pbx-text-xs pbx-text-gray-500 pbx-m-0">
@@ -1499,7 +1514,9 @@ defineExpose({
 
                   <div class="pbx-productSettingsToggleRow">
                     <div class="pbx-flex pbx-flex-col pbx-gap-0.5 pbx-min-w-0">
-                      <p class="pbx-text-sm pbx-font-medium pbx-text-myPrimaryDarkGrayColor pbx-m-0">
+                      <p
+                        class="pbx-text-sm pbx-font-medium pbx-text-myPrimaryDarkGrayColor pbx-m-0"
+                      >
                         {{ translate('Loop') }}
                       </p>
                       <p class="pbx-text-xs pbx-text-gray-500 pbx-m-0">
@@ -1526,7 +1543,9 @@ defineExpose({
                 <div class="pbx-productSettingsToggleList">
                   <div class="pbx-productSettingsToggleRow">
                     <div class="pbx-flex pbx-flex-col pbx-gap-0.5 pbx-min-w-0">
-                      <p class="pbx-text-sm pbx-font-medium pbx-text-myPrimaryDarkGrayColor pbx-m-0">
+                      <p
+                        class="pbx-text-sm pbx-font-medium pbx-text-myPrimaryDarkGrayColor pbx-m-0"
+                      >
                         {{ translate('Show arrows') }}
                       </p>
                       <p class="pbx-text-xs pbx-text-gray-500 pbx-m-0">

@@ -4946,7 +4946,8 @@ export class PageBuilderService {
     if (this.getApplyImageToSelection.value && this.getApplyImageToSelection.value.src) {
       await nextTick()
       // Stay on the edited slide after remount (sync resets scroll to slide 1 otherwise).
-      pinSliderActiveFromElement(this.getElement.value)
+      const edited = this.getElement.value
+      pinSliderActiveFromElement(edited)
       this.pageBuilderStateStore.setBasePrimaryImage(`${this.getApplyImageToSelection.value.src}`)
 
       // Image src is mutated on the live DOM node inside v-html. Sync into Pinia
@@ -4955,9 +4956,13 @@ export class PageBuilderService {
       await this.addListenersToEditableElements()
 
       // Re-bind selection to the remounted img so the toolbar keeps the same slide.
-      this.reselectSliderImageAfterRemount(image.src)
+      this.reselectSliderImageAfterRemount(image.src, edited)
 
       await this.handleAutoSave()
+
+      // A slider has more images to choose: stay on it, so the next one is one click away.
+      const kept = this.getElement.value
+      if (kept instanceof HTMLImageElement && kept.isConnected && kept.closest('[data-isl]')) return
 
       // Deselect after applying so the sidebar doesn't show a stale image preview
       this.pageBuilderStateStore.setElement(null)
@@ -4966,8 +4971,21 @@ export class PageBuilderService {
     }
   }
 
-  /** After v-html remount, select the slider image we just updated (same src + active slide). */
-  public reselectSliderImageAfterRemount(src: string): void {
+  /** A new slider has example images: select the first, so its pictures and settings are at hand. */
+  private selectNewSlider(componentId: ComponentObject['id']): void {
+    const image = this.getBuilderCanvasElement()?.querySelector<HTMLImageElement>(
+      `section[data-componentid="${componentId}"] [data-isl] .pbx-isl-t img`,
+    )
+    const src = image?.getAttribute('src')
+    if (src) this.reselectSliderImageAfterRemount(src, image)
+  }
+
+  /**
+   * After v-html remount, select the slider image we just updated (same src + active slide).
+   * `from` is the slider, or something in it, from before the remount: two sliders on a page
+   * can have the same image.
+   */
+  public reselectSliderImageAfterRemount(src: string, from?: HTMLElement | null): void {
     const pagebuilder = this.getBuilderCanvasElement()
     if (!pagebuilder || !src) return
 
@@ -4976,8 +4994,22 @@ export class PageBuilderService {
       return attr === src || img.src === src || attr.endsWith(src) || img.src.endsWith(src)
     }
 
-    const containers = pagebuilder.querySelectorAll<HTMLElement>('[data-isl]')
-    for (const container of Array.from(containers)) {
+    const oldSlider = from?.closest('[data-isl]')
+    const oldSection = oldSlider?.closest('section[data-componentid]')
+    const sameSlider =
+      oldSlider && oldSection
+        ? pagebuilder
+            .querySelector(
+              `section[data-componentid="${oldSection.getAttribute('data-componentid')}"]`,
+            )
+            ?.querySelectorAll<HTMLElement>('[data-isl]')[
+            Array.from(oldSection.querySelectorAll('[data-isl]')).indexOf(oldSlider)
+          ]
+        : undefined
+    const containers = sameSlider
+      ? [sameSlider]
+      : Array.from(pagebuilder.querySelectorAll<HTMLElement>('[data-isl]'))
+    for (const container of containers) {
       const track = container.querySelector('.pbx-isl-t') as HTMLElement | null
       if (!track) continue
 
@@ -5606,6 +5638,7 @@ export class PageBuilderService {
       await nextTick()
       await this.addListenersToEditableElements()
       await this.handleAutoSave()
+      this.selectNewSlider(clonedComponent.id)
     } catch (error) {
       console.error('Error adding component:', error)
     } finally {

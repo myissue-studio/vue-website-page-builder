@@ -129,15 +129,24 @@ export function buildSliderArrowOnclickJs(dir: -1 | 1): string {
   return `(function(d,e){e.stopPropagation();e.preventDefault();var c=d.closest('[data-isl]');var t=c.querySelector('.pbx-isl-t');if(!t||!t.children.length)return;var real=Array.prototype.filter.call(t.children,function(el){return !el.hasAttribute('data-isl-clone');});var n=real.length;${perViewJs}var loop=c.getAttribute('data-isl-loop')!=='false';var hasClones=!!t.querySelector('[data-isl-clone]');var maxStart=hasClones&&loop?n-1:Math.max(0,n-pv);${nearestSlideJs}if(c.hasAttribute('data-isl-active')&&(c.closest('[data-builder-canvas]')||Date.now()-(c.__islAt||0)<900)){var active=parseInt(c.getAttribute('data-isl-active')||'0',10);if(!isNaN(active)&&active>=0&&active<=maxStart)cur=active;}var next=${nextExpr};${buildSliderNavigateJs('next', { clampToPage: true })}${selectInBuilderJs}})(this,event)`
 }
 
+/** Copies of the first slides are only for a slider that starts again, to fill its last page. */
+function wrapCloneCount(realCount: number, perView: number, loop: boolean): number {
+  const remainder = loop && perView > 1 ? realCount % perView : 0
+  return remainder === 0 ? 0 : perView - remainder
+}
+
 /** For 2-up layouts, clone leading slides at the end only when the last page would be incomplete (e.g. 5 → 5+1). */
-export function syncSliderWrapClones(track: HTMLElement, perView: number): boolean {
+export function syncSliderWrapClones(
+  track: HTMLElement,
+  perView: number,
+  loop: boolean = true,
+): boolean {
   const old = Array.from(track.querySelectorAll<HTMLElement>(':scope > [data-isl-clone]'))
   const before = old.map((el) => el.outerHTML).join('')
   old.forEach((el) => el.remove())
 
   const realSlides = Array.from(track.children) as HTMLElement[]
-  const remainder = perView < 2 ? 0 : realSlides.length % perView
-  const cloneCount = remainder === 0 ? 0 : perView - remainder
+  const cloneCount = wrapCloneCount(realSlides.length, perView, loop)
   let after = ''
   for (const source of realSlides.slice(0, cloneCount)) {
     const clone = source.cloneNode(true) as HTMLElement
@@ -181,6 +190,8 @@ function buildAutoRotate(
   const T = starts * speed
   const step = 100 / starts
   const hold = Math.max(step - 3, 1)
+  // Rounded down: a click puts the animation at exactly this time, and there the step must be reached.
+  const startOf = (i: number) => (Math.floor(i * step * 1000) / 1000).toFixed(3)
   const iter = loop ? 'infinite' : '1 forwards'
   // Not past the end of the track, or an empty strip shows next to the last image.
   const maxTx = (100 * (trackW - 100)) / trackW
@@ -188,7 +199,7 @@ function buildAutoRotate(
 
   let track = `@keyframes pbx-isl-r-${name}{0%,${hold.toFixed(3)}%{transform:translateX(0)}`
   for (let i = 1; i < starts; i++) {
-    track += `${(i * step).toFixed(3)}%,${(i * step + hold).toFixed(3)}%{transform:translateX(${txOf(i)}%)}`
+    track += `${startOf(i)}%,${(i * step + hold).toFixed(3)}%{transform:translateX(${txOf(i)}%)}`
   }
   track += `99%,100%{transform:translateX(${loop ? '0' : `${txOf(starts - 1)}%`})}}`
 
@@ -198,13 +209,13 @@ function buildAutoRotate(
     let rules = ''
     for (let i = 0; i < realCount; i++) {
       const id = `${prefix}-${name}-${i}`
-      const start = (i * step).toFixed(3)
+      const start = startOf(i)
       const end = !loop && i === starts - 1 ? '100' : (i * step + hold).toFixed(3)
       const after = end === '100' ? '' : `${Math.min((i + 1) * step, 100).toFixed(3)}%,100%{${dim}}`
       if (i === 0) {
         keyframes += `@keyframes ${id}{0%,${end}%{${on}}${after}}`
       } else if (i < starts) {
-        keyframes += `@keyframes ${id}{0%,${(i * step - 0.001).toFixed(3)}%{${dim}}${start}%,${end}%{${on}}${after}}`
+        keyframes += `@keyframes ${id}{0%,${(Number(start) - 0.001).toFixed(3)}%{${dim}}${start}%,${end}%{${on}}${after}}`
       } else {
         keyframes += `@keyframes ${id}{0%,100%{${dim}}}`
       }
@@ -240,12 +251,11 @@ export function buildSliderStyle(
   const pv = perView === 2 ? 2 : 1
   const realCount = Math.max(n, pv)
   // Clone only when the last page would be short (e.g. 5 images → clone 1).
-  const remainder = pv > 1 ? realCount % pv : 0
-  const cloneCount = remainder === 0 ? 0 : pv - remainder
+  const cloneCount = wrapCloneCount(realCount, pv, loop)
   const trackSlideCount = realCount + cloneCount
-  // Full pages only when there are no wrap clones. With clones + loop, include last+first.
+  // Full pages only when there are no wrap clones. With clones, include last+first.
   const fullPageStarts = Math.max(1, realCount - pv + 1)
-  const starts = cloneCount > 0 ? (loop ? realCount : fullPageStarts) : fullPageStarts
+  const starts = cloneCount > 0 ? realCount : fullPageStarts
 
   const key = buildSliderKey(n, speed, perView, loop)
   const slideW = (100 / trackSlideCount).toFixed(3)
@@ -254,7 +264,17 @@ export function buildSliderStyle(
   const mobile2UpPeek = 85
   const singlePeek = 90
   const root = `[data-isl][data-isl-auto][data-isl-key="${key}"]`
-  const visitors = `[data-isl][data-isl-key="${key}"]:not([data-builder-canvas] *)`
+  const slider = `[data-isl][data-isl-key="${key}"]`
+  const visitors = `${slider}:not([data-builder-canvas] *)`
+  const manual = `${slider}:not([data-isl-auto])`
+  const deadArrow = 'opacity:0.35;cursor:default'
+  /** The slider while image `from` or a later one is the active one. */
+  const activeFrom = (root: string, from: number, target: string) =>
+    Array.from(
+      { length: realCount - from },
+      (_, i) => `${root}[data-isl-active="${from + i}"]${target}`,
+    ).join(',')
+  const lastDot = `.pbx-isl-dot:nth-child(${starts})`
   const auto = buildAutoRotate(root, key, {
     starts,
     trackW: pv === 1 ? trackSlideCount * singlePeek : (trackSlideCount / pv) * 100,
@@ -281,10 +301,21 @@ export function buildSliderStyle(
     autoMobile
       ? `${autoMobile.keyframes}@media (max-width:767px){${root} .pbx-isl-t{grid-auto-columns:${slideW}%!important}${autoMobile.rules}}`
       : '',
+    // Somebody who looks at an image gets the time for it.
+    `@media (hover:hover){${root}:hover .pbx-isl-t,${root}:hover .pbx-isl-dot,${root}:hover .pbx-isl-nums span{animation-play-state:paused!important}}`,
     // Dots for steps that do not exist are gone, and with one step there is nothing to click at all.
-    starts < realCount
-      ? `@media (min-width:768px){${visitors} ${starts === 1 ? `.pbx-isl-arrow,${visitors} .pbx-isl-dots` : `.pbx-isl-dot:nth-child(n+${starts + 1})`}{display:none!important}}`
-      : '',
+    starts === 1
+      ? `@media (min-width:768px){${visitors} .pbx-isl-arrow,${slider} .pbx-isl-dots{display:none!important}}`
+      : starts < realCount
+        ? `@media (min-width:768px){${slider} .pbx-isl-dot:nth-child(n+${starts + 1}){display:none!important}${activeFrom(manual, starts, ` ${lastDot}`)},${activeFrom(`[data-builder-canvas] ${slider}`, starts, ` ${lastDot}`)}{width:1.15rem!important;background:#fff!important}}`
+        : '',
+    // Without loop there is nothing before the first image and nothing after the last.
+    loop
+      ? ''
+      : `${manual}:not([data-isl-active]) .pbx-isl-prev,${manual}[data-isl-active="0"] .pbx-isl-prev,${manual}[data-isl-active="${realCount - 1}"] .pbx-isl-next{${deadArrow}}` +
+        (starts < realCount
+          ? `@media (min-width:768px){${activeFrom(manual, starts - 1, ' .pbx-isl-next')}{${deadArrow}}}`
+          : ''),
   ].join('')
 
   // Builder active-slide rules (manual mode). Auto preview uses keyframe animations instead.
@@ -415,7 +446,8 @@ export function normalizeSliderWrapClones(root: ParentNode): boolean {
       container.setAttribute('data-isl-per-view', '1')
       changed = true
     }
-    if (syncSliderWrapClones(track, perView)) changed = true
+    const loop = container.getAttribute('data-isl-loop') !== 'false'
+    if (syncSliderWrapClones(track, perView, loop)) changed = true
 
     // Drop sticky inline slide widths — grid-auto-columns owns sizing (flex % was unreliable).
     Array.from(track.children).forEach((child) => {
@@ -479,7 +511,6 @@ export function normalizeSliderWrapClones(root: ParentNode): boolean {
     if (realCount < 1) return
 
     const speed = parseInt(container.getAttribute('data-isl-speed') || '3', 10) || 3
-    const loop = container.getAttribute('data-isl-loop') !== 'false'
     const key = buildSliderKey(realCount, speed, perView, loop)
     if (container.getAttribute('data-isl-key') !== key) {
       container.setAttribute('data-isl-key', key)

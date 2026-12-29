@@ -230,10 +230,7 @@ const closeFormattedTextModal = () => {
   showFormattedTextModal.value = false
 }
 
-const insertFormattedText = async (
-  source: string,
-  options?: { replacePage?: boolean },
-) => {
+const insertFormattedText = async (source: string, options?: { replacePage?: boolean }) => {
   if (!source.trim()) {
     showToast(translate('No formatted blocks found'), 'error')
     return
@@ -462,7 +459,7 @@ const convertToComponentObject = function (comp: {
 
         <template v-if="selectedThemeSelection === 'Components'">
           <!-- Helper Components Section -->
-          <div class="pbx-mb-8">
+          <div v-if="filteredHelpers.length || !searchQuery.trim()" class="pbx-mb-8">
             <div class="pbx-modalSectionTitleRow">
               <h3 class="pbx-myQuaternaryHeader">{{ translate('Helper Components') }}</h3>
             </div>
@@ -524,7 +521,10 @@ const convertToComponentObject = function (comp: {
           </div>
 
           <!-- Regular Components Section -->
-          <div class="pbx-px-2">
+          <div
+            v-if="filteredComponents.length || !filteredHelpers.length || !searchQuery.trim()"
+            class="pbx-px-2"
+          >
             <div class="pbx-modalSectionTitleRow">
               <h3 class="pbx-myQuaternaryHeader">{{ translate('Layout Components') }}</h3>
             </div>

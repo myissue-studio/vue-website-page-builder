@@ -70,6 +70,7 @@ const sliderResetScript =
   '<script>(function(){document.querySelectorAll("[data-isl] .pbx-isl-t").forEach(function(t){t.scrollLeft=0;t.style.animation="none";void t.offsetHeight;t.style.animation="";});})();</' +
   'script>'
 
+// Not data-builder-canvas: that marks the editor, where a slider stands still and shows its numbers.
 const iframeContent = computed(() => {
   return `<!DOCTYPE html>
 <html>
@@ -79,7 +80,7 @@ const iframeContent = computed(() => {
   ${elementFontCssBlock.value}
 </head>
 <body>
-  <div id="pagebuilder" data-builder-canvas class="${previewFontClass.value} pbx-text-black">${htmlPage.value}</div>
+  <div id="pagebuilder" data-builder-preview class="${previewFontClass.value} pbx-text-black">${htmlPage.value}</div>
   ${sliderResetScript}
 </body>
 </html>`
@@ -128,7 +129,7 @@ onMounted(() => {
         class="pbx-text-black pbx-w-full pbx-inset-x-0 pbx-h-[90vh] pbx-bg-white pbx-overflow-x-hidden pbx-overflow-y-auto lg:pbx-pt-2 pbx-pt-2"
       >
         <div :style="previewElementFontStyle">
-          <div id="pagebuilder" data-builder-canvas :class="[previewFontClass, 'pbx-text-black']">
+          <div id="pagebuilder" data-builder-preview :class="[previewFontClass, 'pbx-text-black']">
             <div ref="previewRootRef" v-html="htmlPage"></div>
           </div>
         </div>

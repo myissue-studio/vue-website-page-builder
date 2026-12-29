@@ -259,4 +259,30 @@ describe('slider-layout', () => {
     expect(syncSliderWrapClones(track, 2)).toBe(true)
     expect(track.lastElementChild?.innerHTML).toBe('<img src="b">')
   })
+
+  it('makes no copy of the first slide without loop', () => {
+    const track = document.createElement('div')
+    for (let i = 0; i < 3; i += 1) track.appendChild(document.createElement('div'))
+    syncSliderWrapClones(track, 2)
+    expect(track.children.length).toBe(4)
+    syncSliderWrapClones(track, 2, false)
+    expect(track.children.length).toBe(3)
+    // 3 images, 2 at a time: the track is as wide as the 3 images.
+    expect(buildSliderStyle(3, 3, 2, false)).toContain('width:150%!important')
+  })
+
+  it('waits under the mouse, and dims the arrows that go nowhere without loop', () => {
+    const once = buildSliderStyle(3, 3, 2, false)
+    expect(once).toContain('animation-play-state:paused!important')
+    expect(once).toContain('[data-isl-active="0"] .pbx-isl-prev')
+    expect(once).toContain('[data-isl-active="1"] .pbx-isl-next')
+    expect(buildSliderStyle(3, 3, 2, true)).not.toContain('opacity:0.35;cursor')
+  })
+
+  it('has as many dots in the builder as on the page', () => {
+    const css = buildSliderStyle(6, 3, 2, true)
+    expect(css).toContain('[data-isl][data-isl-key="6-3-2-loop"] .pbx-isl-dot:nth-child(n+6)')
+    // Image 6 is edited: the last dot there is, is on.
+    expect(css).toContain('[data-isl-active="5"] .pbx-isl-dot:nth-child(5)')
+  })
 })
