@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, onBeforeUnmount, ref } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, ref } from 'vue'
 import { getPageBuilder } from '../../../composables/usePageBuilder'
 import { usePageBuilderModal } from '../../../composables/usePageBuilderModal'
 import { delay } from '../../../composables/delay'
@@ -149,6 +149,31 @@ const canInsertSelectedProducts = computed(() => {
   })
 })
 
+/** The button text is the only field we can fill: a made-up title, link or price could end up on a real page. */
+const canFillRequiredFields = computed(() => selectedProducts.value.some(isButtonTextMissing))
+
+/** The products can be far above the insert button, so bring the first empty field into view. */
+async function showFirstMissingField(): Promise<void> {
+  await nextTick()
+  for (const [index, product] of selectedProducts.value.entries()) {
+    const field = isTitleMissing(product)
+      ? 'title'
+      : isLinkMissing(product)
+        ? 'url'
+        : isPriceMissing(product)
+          ? 'new-price'
+          : isButtonTextMissing(product)
+            ? 'button-text'
+            : null
+    if (!field) continue
+
+    const input = document.getElementById(`pbx-selected-product-${index}-${field}`)
+    input?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
+    input?.focus({ preventScroll: true })
+    return
+  }
+}
+
 const isFillingRequiredFields = ref(false)
 
 async function prefillMissingRequiredFields(): Promise<void> {
@@ -159,7 +184,6 @@ async function prefillMissingRequiredFields(): Promise<void> {
   const nextOrder = selectedOrder.value.map((product) => {
     const nextProduct: SelectedProductDraft = { ...product }
 
-    // Only what we know. A made-up title, link or price could end up on a real page.
     if (!hideButton.value && !hideLinks.value && isButtonTextMissing(nextProduct)) {
       nextProduct.buttonText = 'View product'
     }
@@ -180,6 +204,7 @@ async function prefillMissingRequiredFields(): Promise<void> {
     showToast(translate('Missing required fields filled'), 'success')
   } else {
     showToast(translate('Please complete required fields for all selected products.'), 'error')
+    await showFirstMissingField()
   }
 }
 
@@ -382,6 +407,7 @@ async function insertSelectedProducts() {
     await delay(200)
     showToast(translate('Please complete required fields for all selected products.'), 'error')
     isLoading.value = false
+    await showFirstMissingField()
     return
   }
 
@@ -654,6 +680,7 @@ async function insertSelectedProducts() {
               </div>
               <div class="pbx-flex pbx-items-center pbx-gap-4">
                 <button
+                  v-if="canFillRequiredFields || isFillingRequiredFields"
                   type="button"
                   @click="prefillMissingRequiredFields"
                   class="myPrimaryParagraph pbx-text-xs pbx-flex pbx-items-center pbx-gap-2"
