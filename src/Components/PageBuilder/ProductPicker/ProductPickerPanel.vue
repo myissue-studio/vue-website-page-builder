@@ -159,18 +159,7 @@ async function prefillMissingRequiredFields(): Promise<void> {
   const nextOrder = selectedOrder.value.map((product) => {
     const nextProduct: SelectedProductDraft = { ...product }
 
-    if (isTitleMissing(nextProduct)) {
-      nextProduct.title = 'Sample product title'
-    }
-
-    if (!hideLinks.value && isLinkMissing(nextProduct)) {
-      nextProduct.url = 'https://www.google.com'
-    }
-
-    if (!hidePrice.value && isPriceMissing(nextProduct)) {
-      nextProduct.price = '99.00'
-    }
-
+    // Only what we know. A made-up title, link or price could end up on a real page.
     if (!hideButton.value && !hideLinks.value && isButtonTextMissing(nextProduct)) {
       nextProduct.buttonText = 'View product'
     }
@@ -187,7 +176,11 @@ async function prefillMissingRequiredFields(): Promise<void> {
   })
   selectedMap.value = nextMap
 
-  showToast(translate('Missing required fields filled'), 'success')
+  if (canInsertSelectedProducts.value) {
+    showToast(translate('Missing required fields filled'), 'success')
+  } else {
+    showToast(translate('Please complete required fields for all selected products.'), 'error')
+  }
 }
 
 function toggleProduct(product: PageBuilderProduct) {
@@ -460,30 +453,6 @@ async function insertSelectedProducts() {
           </button>
         </div>
       </form>
-
-      <div class="pbx-mt-4">
-        <ProductSectionSettingsFields
-          v-model:layout="layout"
-          v-model:mobile-columns="mobileColumns"
-          v-model:card-design="cardDesign"
-          v-model:card-style="cardStyle"
-          v-model:rounded-images="roundedImages"
-          v-model:image-shape="imageShape"
-          v-model:open-in-new-tab="openInNewTab"
-          v-model:button-style="buttonStyle"
-          v-model:rounded-buttons="roundedButtons"
-          v-model:hide-price="hidePrice"
-          v-model:hide-image="hideImage"
-          v-model:hide-button="hideButton"
-          v-model:hide-links="hideLinks"
-          :show-hide-links-toggle="true"
-          :has-product-prices="true"
-          :has-product-images="true"
-          :has-product-buttons="true"
-          :has-product-links="true"
-          :translate="translate"
-        />
-      </div>
 
       <div class="pbx-mt-6 pbx-mb-12">
         <div>
@@ -981,6 +950,30 @@ async function insertSelectedProducts() {
             </TransitionGroup>
           </section>
         </div>
+      </div>
+
+      <div class="pbx-mb-12">
+        <ProductSectionSettingsFields
+          v-model:layout="layout"
+          v-model:mobile-columns="mobileColumns"
+          v-model:card-design="cardDesign"
+          v-model:card-style="cardStyle"
+          v-model:rounded-images="roundedImages"
+          v-model:image-shape="imageShape"
+          v-model:open-in-new-tab="openInNewTab"
+          v-model:button-style="buttonStyle"
+          v-model:rounded-buttons="roundedButtons"
+          v-model:hide-price="hidePrice"
+          v-model:hide-image="hideImage"
+          v-model:hide-button="hideButton"
+          v-model:hide-links="hideLinks"
+          :show-hide-links-toggle="true"
+          :has-product-prices="true"
+          :has-product-images="true"
+          :has-product-buttons="true"
+          :has-product-links="true"
+          :translate="translate"
+        />
       </div>
 
       <div

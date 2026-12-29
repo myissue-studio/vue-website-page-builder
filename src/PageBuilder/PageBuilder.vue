@@ -593,13 +593,24 @@ const toggleAddComponentModal = async function () {
   // end modal
 }
 
+/** A new block from the top bar comes after the selected block, or at the end of the page. */
+const addAfterSelectedBlock = function () {
+  const blocks = pageBuilderStateStore.getComponents ?? []
+  const selectedId = pageBuilderStateStore.getComponent?.id
+  const selectedIndex = selectedId ? blocks.findIndex((block) => block.id === selectedId) : -1
+
+  pageBuilderStateStore.setAddComponentAddIndex(
+    selectedIndex >= 0 ? selectedIndex + 1 : blocks.length,
+  )
+  pageBuilderStateStore.setComponentArrayAddMethod(blocks.length ? 'insert' : 'push')
+}
+
 const showProductLibraryModal = ref(false)
 const titleProductLibraryModal = ref('')
 
 const toggleProductLibraryModal = async function () {
+  addAfterSelectedBlock()
   await pageBuilderService.clearHtmlSelection()
-  pageBuilderStateStore.setAddComponentAddIndex(null)
-  pageBuilderStateStore.setComponentArrayAddMethod('unshift')
   titleProductLibraryModal.value = translate('Add Products to Page')
   showProductLibraryModal.value = true
 }
@@ -1429,7 +1440,7 @@ onBeforeUnmount(() => {
             :title="translate('Add components')"
             @click="
               () => {
-                pageBuilderStateStore.setComponentArrayAddMethod('unshift')
+                addAfterSelectedBlock()
                 toggleAddComponentModal()
               }
             "

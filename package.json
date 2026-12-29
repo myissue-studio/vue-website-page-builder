@@ -90,10 +90,10 @@
     "docs:preview": "vitepress preview"
   },
   "dependencies": {
-    "@tiptap/extension-link": "^3.4.2",
-    "@tiptap/extension-text-align": "^3.4.2",
-    "@tiptap/starter-kit": "^3.4.2",
-    "@tiptap/vue-3": "^3.4.2",
+    "@tiptap/extension-link": "^3.35.3",
+    "@tiptap/extension-text-align": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "@tiptap/vue-3": "^3.35.3",
     "pinia": "~2.1.7",
     "uuid": "^14.0.1",
     "date-fns": "^4.4.0"
@@ -128,7 +128,7 @@
     "vite-plugin-vue-devtools": "^7.7.2",
     "vitepress": "^2.0.0-alpha.15",
     "vitest": "^3.2.4",
-    "vue": "^3.5.40",
+    "vue": "^3.5.48",
     "vue-tsc": "^3.3.6"
   }
 }
