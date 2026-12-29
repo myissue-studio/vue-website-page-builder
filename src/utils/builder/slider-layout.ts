@@ -79,6 +79,9 @@ export function syncSliderArrows(container: HTMLElement, show: boolean): boolean
   return true
 }
 
+/** On a phone one image is in view, whatever the setting. */
+const perViewJs = `var pv=window.matchMedia('(max-width:767px)').matches?1:parseInt(c.getAttribute('data-isl-per-view')||'1',10)||1;`
+
 export function buildSliderNavigateJs(
   idxExpr: string,
   options: { clampToPage?: boolean } = {},
@@ -91,16 +94,21 @@ export function buildSliderNavigateJs(
   const clampToPage = options.clampToPage !== false
   const auto = `var inBuilder=!!c.closest('[data-builder-canvas]');var auto=c.hasAttribute('data-isl-auto')&&!inBuilder;`
   // An auto slider has no step after its last full page, so it always clamps.
-  const clamp = `if(${clampToPage ? 'true' : 'auto'}){var pv=parseInt(c.getAttribute('data-isl-per-view')||'1',10)||1;var hasClones=!!t.querySelector('[data-isl-clone]');var loop=c.getAttribute('data-isl-loop')!=='false';var maxStart=hasClones&&loop?real.length-1:Math.max(0,real.length-pv);if(idx>maxStart)idx=maxStart;}`
+  const clamp = `if(${clampToPage ? 'true' : 'auto'}){${perViewJs}var hasClones=!!t.querySelector('[data-isl-clone]');var loop=c.getAttribute('data-isl-loop')!=='false';var maxStart=hasClones&&loop?real.length-1:Math.max(0,real.length-pv);if(idx>maxStart)idx=maxStart;}`
   // __islAt: clicks right after each other count on from here, and the scrolling it starts is not a swipe.
   const nav = `c.__islAt=Date.now();if(auto){var sp=parseInt(c.getAttribute('data-isl-speed')||'3',10);var dl=(idx===0?'0':(-idx*sp))+'s';var els=[t].concat(Array.from(c.querySelectorAll('.pbx-isl-dot,.pbx-isl-nums span')));els.forEach(function(el){el.style.animation='none';});t.offsetHeight;els.forEach(function(el){el.style.animation='';el.style.animationDelay=dl;el.style.opacity='';el.style.background='';});}else{t.scrollTo({left:t.children[idx].offsetLeft,behavior:'smooth'});}`
   return `var real=Array.prototype.filter.call(t.children,function(el){return !el.hasAttribute('data-isl-clone');});var idx=${idxExpr};if(idx<0||idx>=real.length)return;${auto}${clamp}c.setAttribute('data-isl-active',String(idx));${numHl}${dotHl}${nav}`
 }
 
+/**
+ * The image you go to is also the one you edit. Only in the builder: on a published page
+ * that click could follow the link of the image.
+ */
+const selectInBuilderJs = `var img=t.children[idx]&&t.children[idx].querySelector('img');if(inBuilder&&img)img.click();`
+
 export function buildSliderOnclickJs(idx: number): string {
   // Do not page-clamp: editors must be able to open/select every image (e.g. #5 of 5).
-  // Only the builder selects the image: on a published page that click could follow its link.
-  return `(function(d,e){e.stopPropagation();var c=d.closest('[data-isl]');var t=c.querySelector('.pbx-isl-t');${buildSliderNavigateJs(String(idx), { clampToPage: false })}var img=t.children[idx]&&t.children[idx].querySelector('img');if(inBuilder&&img)img.click();})(this,event)`
+  return `(function(d,e){e.stopPropagation();var c=d.closest('[data-isl]');var t=c.querySelector('.pbx-isl-t');${buildSliderNavigateJs(String(idx), { clampToPage: false })}${selectInBuilderJs}})(this,event)`
 }
 
 /** The slide that is at the left edge now, also when it is moved by the auto-rotate animation. */
@@ -118,31 +126,29 @@ export function buildSliderArrowOnclickJs(dir: -1 | 1): string {
     dir === 1
       ? `loop?(cur>=maxStart?0:cur+1):Math.min(maxStart,cur+1)`
       : `loop?(cur<=0?maxStart:cur-1):Math.max(0,cur-1)`
-  return `(function(d,e){e.stopPropagation();e.preventDefault();var c=d.closest('[data-isl]');var t=c.querySelector('.pbx-isl-t');if(!t||!t.children.length)return;var real=Array.prototype.filter.call(t.children,function(el){return !el.hasAttribute('data-isl-clone');});var n=real.length;var pv=parseInt(c.getAttribute('data-isl-per-view')||'1',10)||1;var loop=c.getAttribute('data-isl-loop')!=='false';var hasClones=!!t.querySelector('[data-isl-clone]');var maxStart=hasClones&&loop?n-1:Math.max(0,n-pv);${nearestSlideJs}if(c.hasAttribute('data-isl-active')&&(c.closest('[data-builder-canvas]')||Date.now()-(c.__islAt||0)<900)){var active=parseInt(c.getAttribute('data-isl-active')||'0',10);if(!isNaN(active)&&active>=0&&active<=maxStart)cur=active;}var next=${nextExpr};${buildSliderNavigateJs('next', { clampToPage: true })}})(this,event)`
+  return `(function(d,e){e.stopPropagation();e.preventDefault();var c=d.closest('[data-isl]');var t=c.querySelector('.pbx-isl-t');if(!t||!t.children.length)return;var real=Array.prototype.filter.call(t.children,function(el){return !el.hasAttribute('data-isl-clone');});var n=real.length;${perViewJs}var loop=c.getAttribute('data-isl-loop')!=='false';var hasClones=!!t.querySelector('[data-isl-clone]');var maxStart=hasClones&&loop?n-1:Math.max(0,n-pv);${nearestSlideJs}if(c.hasAttribute('data-isl-active')&&(c.closest('[data-builder-canvas]')||Date.now()-(c.__islAt||0)<900)){var active=parseInt(c.getAttribute('data-isl-active')||'0',10);if(!isNaN(active)&&active>=0&&active<=maxStart)cur=active;}var next=${nextExpr};${buildSliderNavigateJs('next', { clampToPage: true })}${selectInBuilderJs}})(this,event)`
 }
 
 /** For 2-up layouts, clone leading slides at the end only when the last page would be incomplete (e.g. 5 → 5+1). */
 export function syncSliderWrapClones(track: HTMLElement, perView: number): boolean {
-  const before = track.querySelectorAll(':scope > [data-isl-clone]').length
-  track.querySelectorAll(':scope > [data-isl-clone]').forEach((el) => el.remove())
-  if (perView < 2) return before > 0
+  const old = Array.from(track.querySelectorAll<HTMLElement>(':scope > [data-isl-clone]'))
+  const before = old.map((el) => el.outerHTML).join('')
+  old.forEach((el) => el.remove())
 
-  const realSlides = Array.from(track.children).filter(
-    (child) => child instanceof HTMLElement && !child.hasAttribute('data-isl-clone'),
-  ) as HTMLElement[]
-  const remainder = realSlides.length % perView
-  if (remainder === 0) return before > 0
-
-  const cloneCount = perView - remainder
-  for (let i = 0; i < cloneCount; i += 1) {
-    const source = realSlides[i]
-    if (!source) continue
+  const realSlides = Array.from(track.children) as HTMLElement[]
+  const remainder = perView < 2 ? 0 : realSlides.length % perView
+  const cloneCount = remainder === 0 ? 0 : perView - remainder
+  let after = ''
+  for (const source of realSlides.slice(0, cloneCount)) {
     const clone = source.cloneNode(true) as HTMLElement
     clone.setAttribute('data-isl-clone', '')
     clone.setAttribute('aria-hidden', 'true')
+    clone.querySelectorAll('[selected]').forEach((el) => el.removeAttribute('selected'))
     track.appendChild(clone)
+    after += clone.outerHTML
   }
-  return before !== cloneCount
+  // Also when only the image in the clone is another one: a new first image must show at the end too.
+  return before !== after
 }
 
 /** Sliders with other settings on the same page each get their own animation. */
@@ -153,6 +159,76 @@ export function buildSliderKey(
   loop: boolean = true,
 ): string {
   return `${n}-${speed}-${perView === 2 ? 2 : 1}-${loop ? 'loop' : 'once'}`
+}
+
+type AutoRotate = {
+  /** How many steps until it starts again. */
+  starts: number
+  /** Width of the track, in % of the slider. */
+  trackW: number
+  speed: number
+  loop: boolean
+  realCount: number
+  trackSlideCount: number
+}
+
+/** The animation that moves an auto slider, with its dots and numbers in step. */
+function buildAutoRotate(
+  root: string,
+  name: string,
+  { starts, trackW, speed, loop, realCount, trackSlideCount }: AutoRotate,
+): { keyframes: string; rules: string } {
+  const T = starts * speed
+  const step = 100 / starts
+  const hold = Math.max(step - 3, 1)
+  const iter = loop ? 'infinite' : '1 forwards'
+  // Not past the end of the track, or an empty strip shows next to the last image.
+  const maxTx = (100 * (trackW - 100)) / trackW
+  const txOf = (i: number) => -Math.min((100 * i) / trackSlideCount, maxTx).toFixed(3)
+
+  let track = `@keyframes pbx-isl-r-${name}{0%,${hold.toFixed(3)}%{transform:translateX(0)}`
+  for (let i = 1; i < starts; i++) {
+    track += `${(i * step).toFixed(3)}%,${(i * step + hold).toFixed(3)}%{transform:translateX(${txOf(i)}%)}`
+  }
+  track += `99%,100%{transform:translateX(${loop ? '0' : `${txOf(starts - 1)}%`})}}`
+
+  /** One step lights up while its image shows. Without loop the last one stays on. */
+  const highlight = (prefix: string, dim: string, on: string, selector: string) => {
+    let keyframes = ''
+    let rules = ''
+    for (let i = 0; i < realCount; i++) {
+      const id = `${prefix}-${name}-${i}`
+      const start = (i * step).toFixed(3)
+      const end = !loop && i === starts - 1 ? '100' : (i * step + hold).toFixed(3)
+      const after = end === '100' ? '' : `${Math.min((i + 1) * step, 100).toFixed(3)}%,100%{${dim}}`
+      if (i === 0) {
+        keyframes += `@keyframes ${id}{0%,${end}%{${on}}${after}}`
+      } else if (i < starts) {
+        keyframes += `@keyframes ${id}{0%,${(i * step - 0.001).toFixed(3)}%{${dim}}${start}%,${end}%{${on}}${after}}`
+      } else {
+        keyframes += `@keyframes ${id}{0%,100%{${dim}}}`
+      }
+      rules += `${root} ${selector}:nth-child(${i + 1}){animation:${id} ${T}s ${iter}}`
+    }
+    return { keyframes, rules }
+  }
+  const dots = highlight(
+    'pbx-isl-da',
+    'width:0.45rem;background:rgba(255,255,255,0.45)',
+    'width:1.15rem;background:#fff',
+    '.pbx-isl-dot',
+  )
+  const nums = highlight(
+    'pbx-isl-na',
+    'opacity:1;background:transparent;color:rgba(255,255,255,0.7)',
+    'opacity:1;background:#fff;color:#111',
+    '.pbx-isl-nums span',
+  )
+
+  return {
+    keyframes: track + dots.keyframes + nums.keyframes,
+    rules: `${root} .pbx-isl-t{width:${trackW}%!important;animation:pbx-isl-r-${name} ${T}s ${iter}}${dots.rules}${nums.rules}`,
+  }
 }
 
 export function buildSliderStyle(
@@ -171,70 +247,45 @@ export function buildSliderStyle(
   const fullPageStarts = Math.max(1, realCount - pv + 1)
   const starts = cloneCount > 0 ? (loop ? realCount : fullPageStarts) : fullPageStarts
 
-  const T = starts * speed
   const key = buildSliderKey(n, speed, perView, loop)
-  const autoRoot = `[data-isl][data-isl-auto][data-isl-key="${key}"]`
-  const step = 100 / starts
-  const hold = Math.max(step - 3, 1)
-  const trackW = (trackSlideCount / pv) * 100
   const slideW = (100 / trackSlideCount).toFixed(3)
 
-  // Track keyframes — translate by one slide width of the track each step
-  let trackKf = `@keyframes pbx-isl-r-${key}{0%,${hold.toFixed(3)}%{transform:translateX(0)}`
-  for (let i = 1; i < starts; i++) {
-    const tx = -((100 * i) / trackSlideCount).toFixed(3)
-    const s = (i * step).toFixed(3)
-    const e2 = (i * step + hold).toFixed(3)
-    trackKf += `${s}%,${e2}%{transform:translateX(${tx}%)}`
-  }
-  if (loop) {
-    trackKf += `99%,100%{transform:translateX(0)}}`
-  } else {
-    const lastTx = -((100 * (starts - 1)) / trackSlideCount).toFixed(3)
-    trackKf += `99%,100%{transform:translateX(${lastTx}%)}}`
-  }
-
-  // Per-dot keyframes + rules (sync size/background with track timing)
-  const dotDim = 'width:0.45rem;background:rgba(255,255,255,0.45)'
-  const dotOn = 'width:1.15rem;background:#fff'
-  let dotKfs = ''
-  let dotRules = ''
-  for (let i = 0; i < realCount; i++) {
-    const aStart = (i * step).toFixed(3)
-    const aEnd = (i * step + hold).toFixed(3)
-    const afterEnd = Math.min((i + 1) * step, 100).toFixed(3)
-    if (i === 0) {
-      dotKfs += `@keyframes pbx-isl-da-${key}-${i}{0%,${aEnd}%{${dotOn}}${afterEnd}%,100%{${dotDim}}}`
-    } else if (i < starts) {
-      const before = (i * step - 0.001).toFixed(3)
-      dotKfs += `@keyframes pbx-isl-da-${key}-${i}{0%,${before}%{${dotDim}}${aStart}%,${aEnd}%{${dotOn}}${afterEnd}%,100%{${dotDim}}}`
-    } else {
-      dotKfs += `@keyframes pbx-isl-da-${key}-${i}{0%,100%{${dotDim}}}`
-    }
-    const iter = loop ? 'infinite' : '1 forwards'
-    dotRules += `${autoRoot} .pbx-isl-dot:nth-child(${i + 1}){animation:pbx-isl-da-${key}-${i} ${T}s ${iter}}`
-  }
-
-  // Per-num keyframes + rules (canvas editor highlight; mirrors dot active/idle)
-  const numDim = 'opacity:1;background:transparent;color:rgba(255,255,255,0.7)'
-  const numOn = 'opacity:1;background:#fff;color:#111'
-  let numKfs = ''
-  let numRules = ''
-  for (let i = 0; i < realCount; i++) {
-    const aStart = (i * step).toFixed(3)
-    const aEnd = (i * step + hold).toFixed(3)
-    const afterEnd = Math.min((i + 1) * step, 100).toFixed(3)
-    if (i === 0) {
-      numKfs += `@keyframes pbx-isl-na-${key}-${i}{0%,${aEnd}%{${numOn}}${afterEnd}%,100%{${numDim}}}`
-    } else if (i < starts) {
-      const before = (i * step - 0.001).toFixed(3)
-      numKfs += `@keyframes pbx-isl-na-${key}-${i}{0%,${before}%{${numDim}}${aStart}%,${aEnd}%{${numOn}}${afterEnd}%,100%{${numDim}}}`
-    } else {
-      numKfs += `@keyframes pbx-isl-na-${key}-${i}{0%,100%{${numDim}}}`
-    }
-    const iter = loop ? 'infinite' : '1 forwards'
-    numRules += `${autoRoot} .pbx-isl-nums span:nth-child(${i + 1}){animation:pbx-isl-na-${key}-${i} ${T}s ${iter}}`
-  }
+  // On a phone 2-up shows one image and a part of the next, so there every image is a step.
+  const mobile2UpPeek = 85
+  const singlePeek = 90
+  const root = `[data-isl][data-isl-auto][data-isl-key="${key}"]`
+  const visitors = `[data-isl][data-isl-key="${key}"]:not([data-builder-canvas] *)`
+  const auto = buildAutoRotate(root, key, {
+    starts,
+    trackW: pv === 1 ? trackSlideCount * singlePeek : (trackSlideCount / pv) * 100,
+    speed,
+    loop,
+    realCount,
+    trackSlideCount,
+  })
+  const autoMobile =
+    pv === 2
+      ? buildAutoRotate(root, `${key}-phone`, {
+          starts: realCount,
+          trackW: trackSlideCount * mobile2UpPeek,
+          speed,
+          loop,
+          realCount,
+          trackSlideCount,
+        })
+      : null
+  const autoStyles = [
+    auto.keyframes,
+    `${root} .pbx-isl-t{overflow:hidden!important;scroll-snap-type:none!important;grid-auto-columns:${slideW}%!important;pointer-events:none}`,
+    auto.rules,
+    autoMobile
+      ? `${autoMobile.keyframes}@media (max-width:767px){${root} .pbx-isl-t{grid-auto-columns:${slideW}%!important}${autoMobile.rules}}`
+      : '',
+    // Dots for steps that do not exist are gone, and with one step there is nothing to click at all.
+    starts < realCount
+      ? `@media (min-width:768px){${visitors} ${starts === 1 ? `.pbx-isl-arrow,${visitors} .pbx-isl-dots` : `.pbx-isl-dot:nth-child(n+${starts + 1})`}{display:none!important}}`
+      : '',
+  ].join('')
 
   // Builder active-slide rules (manual mode). Auto preview uses keyframe animations instead.
   let activeNumRules = ''
@@ -279,13 +330,10 @@ export function buildSliderStyle(
   const canvasDimDots =
     '[data-builder-canvas] [data-isl][data-isl-active] .pbx-isl-dot{width:0.45rem!important;background:rgba(255,255,255,0.45)!important}'
 
-  const animIter = loop ? 'infinite' : '1 forwards'
   // Grid (not flex): % columns resolve against the visible track width. Flex % min-width
   // inside overflow-x:auto often circular-resolves to the image intrinsic width (= 1-up).
   // Default / 1-up: ~90% peek of the next slide. Desktop 2-up: 50%. Mobile 2-up: peek ~85%.
   // Always emit both per-view rules so a missing/stale attribute cannot leave a 50% base.
-  const mobile2UpPeek = 85
-  const singlePeek = 90
   const colPct = `${singlePeek}%`
   const multiViewStyles = [
     `[data-isl][data-isl-per-view="1"] .pbx-isl-t,[data-isl]:not([data-isl-per-view]) .pbx-isl-t{grid-auto-columns:${singlePeek}%!important}`,
@@ -304,20 +352,10 @@ export function buildSliderStyle(
     '.pbx-isl-next{right:0.75rem}',
     '.pbx-isl-arrow svg{display:block;flex-shrink:0}',
     '[data-builder-canvas] .pbx-isl-arrow{pointer-events:auto;z-index:20}',
+    // The copy of the first slide is rebuilt all the time: a change to it would be lost.
+    '[data-builder-canvas] [data-isl-clone]{pointer-events:none}',
   ].join('')
 
-  // Auto-rotate: widen the track; column % is of that track so 2-up stays half the viewport.
-  const autoTrackW = pv === 1 ? trackSlideCount * singlePeek : trackW
-  const autoTrackMobile2Up = trackSlideCount * mobile2UpPeek
-  const autoTrackDesktop = `${autoRoot} .pbx-isl-t{overflow:hidden!important;scroll-snap-type:none!important;width:${autoTrackW}%!important;animation:pbx-isl-r-${key} ${T}s ${animIter};pointer-events:none}`
-  const autoSlideDesktop =
-    pv === 2
-      ? `${autoRoot} .pbx-isl-t{grid-auto-columns:${slideW}%!important}`
-      : `${autoRoot} .pbx-isl-t{grid-auto-columns:${slideW}%!important}`
-  const autoMobile2Up =
-    pv === 2
-      ? `@media (max-width:767px){${autoRoot} .pbx-isl-t{width:${autoTrackMobile2Up}%!important;grid-auto-columns:${slideW}%!important}}`
-      : ''
   // Canvas: default / 1-up full width; 2-up half (mobile peeks).
   const canvasManualForce = [
     `[data-builder-canvas] [data-isl][data-isl-per-view="1"] .pbx-isl-t,[data-builder-canvas] [data-isl]:not([data-isl-per-view]) .pbx-isl-t,[data-builder-canvas] [data-isl][data-isl-auto][data-isl-per-view="1"] .pbx-isl-t,[data-builder-canvas] [data-isl][data-isl-auto]:not([data-isl-per-view]) .pbx-isl-t{grid-auto-columns:${singlePeek}%!important}`,
@@ -331,10 +369,6 @@ export function buildSliderStyle(
     '.pbx-isl-t>div{min-width:0;width:auto;max-width:none;scroll-snap-align:start;box-sizing:border-box}',
     multiViewStyles,
     arrowStyles,
-    trackKf,
-    autoTrackDesktop,
-    autoSlideDesktop,
-    autoMobile2Up,
     canvasManualForce,
     // Frosted pill behind dots so they read as one control (esp. when centered in the 2-up gap).
     '.pbx-isl-dots{display:flex;align-items:center;justify-content:center;gap:0.6rem;padding:8px 10px;border-radius:10px;background:rgba(128,128,128,0.08);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-sizing:border-box}',
@@ -353,10 +387,7 @@ export function buildSliderStyle(
     canvasDimDots,
     canvasActiveNumRules,
     canvasActiveDotRules,
-    dotKfs,
-    dotRules,
-    numKfs,
-    numRules,
+    autoStyles,
   ].join('')
 }
 

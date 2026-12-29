@@ -249,4 +249,14 @@ describe('slider-layout', () => {
     expect(css).toContain('@keyframes pbx-isl-r-3-5-1-loop{')
     expect(normalizeSliderWrapClones(section)).toBe(false)
   })
+
+  it('renews the copy of the first slide when its image changed', () => {
+    const track = document.createElement('div')
+    track.innerHTML = '<div><img src="a" selected=""></div><div></div><div></div>'
+    expect(syncSliderWrapClones(track, 2)).toBe(true)
+    expect(syncSliderWrapClones(track, 2)).toBe(false)
+    track.querySelector('img')?.setAttribute('src', 'b')
+    expect(syncSliderWrapClones(track, 2)).toBe(true)
+    expect(track.lastElementChild?.innerHTML).toBe('<img src="b">')
+  })
 })

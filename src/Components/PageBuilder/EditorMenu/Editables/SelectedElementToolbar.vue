@@ -386,10 +386,9 @@ const changeSlideCount = (newCount: number) => {
   draftSliderImageCount.value = newCount
 }
 
-const changeSliderPerView = async (n: number) => {
+// Like every other choice in this window: only Save changes the slider, Close leaves it alone.
+const changeSliderPerView = (n: number) => {
   draftSliderPerView.value = n === 2 ? 2 : 1
-  // Apply immediately so 1-up vs 2-up is visible before Save.
-  await applySliderSettingsToDom()
 }
 
 const applySliderSettingsToDom = async () => {
@@ -511,6 +510,9 @@ const applySliderSettingsToDom = async () => {
   // Keep Vue `v-html` store in sync so remounts don't restore Material Symbol text glyphs.
   await pageBuilderService.syncDomToStoreOnly()
   await pageBuilderService.refreshListeners()
+  // The remount replaced the selected image: select it again, or the next change goes nowhere.
+  const firstImage = track.querySelector('img')?.getAttribute('src')
+  if (firstImage) pageBuilderService.reselectSliderImageAfterRemount(firstImage)
 }
 
 const saveSliderSettings = async () => {

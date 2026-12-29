@@ -2761,6 +2761,7 @@ export class PageBuilderService {
     return this.getPersistableSections(pagebuilder).map((section) => {
       const sanitizedSection = this.cloneAndRemoveSelectionAttributes(section)
       sanitizedSection.removeAttribute('data-componentid')
+      normalizeSliderWrapClones(sanitizedSection)
       // Which slide was open while editing is not part of the page: visitors start at the first one.
       sanitizedSection.querySelectorAll('[data-isl-active]').forEach((slider) => {
         slider.removeAttribute('data-isl-active')
@@ -4117,6 +4118,8 @@ export class PageBuilderService {
     const persistableSections = this.getPersistableSections(pagebuilder)
     persistableSections.forEach((section) => {
       const sanitizedSection = this.cloneAndRemoveSelectionAttributes(section as HTMLElement)
+      // The copy of the first slide at the end follows every change of that slide.
+      normalizeSliderWrapClones(sanitizedSection)
       if (!sanitizedSection.getAttribute('data-componentid')) {
         sanitizedSection.setAttribute('data-componentid', uuidv4())
       }
@@ -4964,7 +4967,7 @@ export class PageBuilderService {
   }
 
   /** After v-html remount, select the slider image we just updated (same src + active slide). */
-  private reselectSliderImageAfterRemount(src: string): void {
+  public reselectSliderImageAfterRemount(src: string): void {
     const pagebuilder = this.getBuilderCanvasElement()
     if (!pagebuilder || !src) return
 
