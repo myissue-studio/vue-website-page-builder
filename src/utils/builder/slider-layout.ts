@@ -26,8 +26,12 @@ export function syncSliderArrows(container: HTMLElement, show: boolean): boolean
     return changed
   }
 
-  const prev = existing.find((el) => el.classList.contains('pbx-isl-prev')) as HTMLElement | undefined
-  const next = existing.find((el) => el.classList.contains('pbx-isl-next')) as HTMLElement | undefined
+  const prev = existing.find((el) => el.classList.contains('pbx-isl-prev')) as
+    | HTMLElement
+    | undefined
+  const next = existing.find((el) => el.classList.contains('pbx-isl-next')) as
+    | HTMLElement
+    | undefined
   const attrOk = container.getAttribute('data-isl-arrows') !== 'false'
   if (prev && next && attrOk) {
     let changed = false
@@ -85,16 +89,26 @@ export function buildSliderNavigateJs(
   // Page clamp (arrows): keep a full per-view frame. Direct jumps (nums/dots): allow any real slide
   // so e.g. slide 5 of 5 is reachable when editing, including 2-up layouts.
   const clampToPage = options.clampToPage !== false
-  const clamp = clampToPage
-    ? `var pv=parseInt(c.getAttribute('data-isl-per-view')||'1',10)||1;var hasClones=!!t.querySelector('[data-isl-clone]');var loop=c.getAttribute('data-isl-loop')!=='false';var maxStart=hasClones&&loop?real.length-1:Math.max(0,real.length-pv);if(idx>maxStart)idx=maxStart;`
-    : `if(idx>real.length-1)idx=real.length-1;`
-  const nav = `var inBuilder=!!c.closest('[data-builder-canvas]');if(c.hasAttribute('data-isl-auto')&&!inBuilder){var sp=parseInt(c.getAttribute('data-isl-speed')||'3',10);var dl=(idx===0?'0':(-idx*sp))+'s';var els=[t].concat(Array.from(c.querySelectorAll('.pbx-isl-dot,.pbx-isl-nums span')));els.forEach(function(el){el.style.animation='none';});t.offsetHeight;els.forEach(function(el){el.style.animation='';el.style.animationDelay=dl;el.style.opacity='';el.style.background='';});}else{t.scrollTo({left:t.children[idx].offsetLeft,behavior:'smooth'});}`
-  return `var real=Array.prototype.filter.call(t.children,function(el){return !el.hasAttribute('data-isl-clone');});var idx=${idxExpr};if(idx<0||idx>=real.length)return;${clamp}c.setAttribute('data-isl-active',String(idx));${numHl}${dotHl}${nav}`
+  const auto = `var inBuilder=!!c.closest('[data-builder-canvas]');var auto=c.hasAttribute('data-isl-auto')&&!inBuilder;`
+  // An auto slider has no step after its last full page, so it always clamps.
+  const clamp = `if(${clampToPage ? 'true' : 'auto'}){var pv=parseInt(c.getAttribute('data-isl-per-view')||'1',10)||1;var hasClones=!!t.querySelector('[data-isl-clone]');var loop=c.getAttribute('data-isl-loop')!=='false';var maxStart=hasClones&&loop?real.length-1:Math.max(0,real.length-pv);if(idx>maxStart)idx=maxStart;}`
+  // __islAt: clicks right after each other count on from here, and the scrolling it starts is not a swipe.
+  const nav = `c.__islAt=Date.now();if(auto){var sp=parseInt(c.getAttribute('data-isl-speed')||'3',10);var dl=(idx===0?'0':(-idx*sp))+'s';var els=[t].concat(Array.from(c.querySelectorAll('.pbx-isl-dot,.pbx-isl-nums span')));els.forEach(function(el){el.style.animation='none';});t.offsetHeight;els.forEach(function(el){el.style.animation='';el.style.animationDelay=dl;el.style.opacity='';el.style.background='';});}else{t.scrollTo({left:t.children[idx].offsetLeft,behavior:'smooth'});}`
+  return `var real=Array.prototype.filter.call(t.children,function(el){return !el.hasAttribute('data-isl-clone');});var idx=${idxExpr};if(idx<0||idx>=real.length)return;${auto}${clamp}c.setAttribute('data-isl-active',String(idx));${numHl}${dotHl}${nav}`
 }
 
 export function buildSliderOnclickJs(idx: number): string {
   // Do not page-clamp: editors must be able to open/select every image (e.g. #5 of 5).
-  return `(function(d,e){e.stopPropagation();var c=d.closest('[data-isl]');var t=c.querySelector('.pbx-isl-t');${buildSliderNavigateJs(String(idx), { clampToPage: false })}var img=t.children[idx]&&t.children[idx].querySelector('img');if(img)img.click();})(this,event)`
+  // Only the builder selects the image: on a published page that click could follow its link.
+  return `(function(d,e){e.stopPropagation();var c=d.closest('[data-isl]');var t=c.querySelector('.pbx-isl-t');${buildSliderNavigateJs(String(idx), { clampToPage: false })}var img=t.children[idx]&&t.children[idx].querySelector('img');if(inBuilder&&img)img.click();})(this,event)`
+}
+
+/** The slide that is at the left edge now, also when it is moved by the auto-rotate animation. */
+const nearestSlideJs = `var left=c.getBoundingClientRect().left;var cur=0;var best=Infinity;for(var i=0;i<n;i++){var dist=Math.abs(t.children[i].getBoundingClientRect().left-left);if(dist<best){best=dist;cur=i;}}`
+
+/** On a published page the dots follow when somebody swipes. */
+export function buildSliderOnscrollJs(): string {
+  return `(function(t){var c=t.closest('[data-isl]');if(!c||c.hasAttribute('data-isl-auto')||c.closest('[data-builder-canvas]')||Date.now()-(c.__islAt||0)<900)return;var n=t.querySelectorAll(':scope > :not([data-isl-clone])').length;if(!n)return;${nearestSlideJs}c.setAttribute('data-isl-active',String(cur));})(this)`
 }
 
 export function buildSliderArrowOnclickJs(dir: -1 | 1): string {
@@ -104,7 +118,7 @@ export function buildSliderArrowOnclickJs(dir: -1 | 1): string {
     dir === 1
       ? `loop?(cur>=maxStart?0:cur+1):Math.min(maxStart,cur+1)`
       : `loop?(cur<=0?maxStart:cur-1):Math.max(0,cur-1)`
-  return `(function(d,e){e.stopPropagation();e.preventDefault();var c=d.closest('[data-isl]');var t=c.querySelector('.pbx-isl-t');if(!t||!t.children.length)return;var real=Array.prototype.filter.call(t.children,function(el){return !el.hasAttribute('data-isl-clone');});var n=real.length;var pv=parseInt(c.getAttribute('data-isl-per-view')||'1',10)||1;var loop=c.getAttribute('data-isl-loop')!=='false';var hasClones=!!t.querySelector('[data-isl-clone]');var maxStart=hasClones&&loop?n-1:Math.max(0,n-pv);var cur=0;var best=Infinity;for(var i=0;i<n;i++){var dist=Math.abs(t.children[i].offsetLeft-t.scrollLeft);if(dist<best){best=dist;cur=i;}}if(c.hasAttribute('data-isl-active')){var active=parseInt(c.getAttribute('data-isl-active')||'0',10);if(!isNaN(active)&&active>=0&&active<=maxStart)cur=active;}var next=${nextExpr};${buildSliderNavigateJs('next', { clampToPage: true })}})(this,event)`
+  return `(function(d,e){e.stopPropagation();e.preventDefault();var c=d.closest('[data-isl]');var t=c.querySelector('.pbx-isl-t');if(!t||!t.children.length)return;var real=Array.prototype.filter.call(t.children,function(el){return !el.hasAttribute('data-isl-clone');});var n=real.length;var pv=parseInt(c.getAttribute('data-isl-per-view')||'1',10)||1;var loop=c.getAttribute('data-isl-loop')!=='false';var hasClones=!!t.querySelector('[data-isl-clone]');var maxStart=hasClones&&loop?n-1:Math.max(0,n-pv);${nearestSlideJs}if(c.hasAttribute('data-isl-active')&&(c.closest('[data-builder-canvas]')||Date.now()-(c.__islAt||0)<900)){var active=parseInt(c.getAttribute('data-isl-active')||'0',10);if(!isNaN(active)&&active>=0&&active<=maxStart)cur=active;}var next=${nextExpr};${buildSliderNavigateJs('next', { clampToPage: true })}})(this,event)`
 }
 
 /** For 2-up layouts, clone leading slides at the end only when the last page would be incomplete (e.g. 5 → 5+1). */
@@ -131,6 +145,16 @@ export function syncSliderWrapClones(track: HTMLElement, perView: number): boole
   return before !== cloneCount
 }
 
+/** Sliders with other settings on the same page each get their own animation. */
+export function buildSliderKey(
+  n: number,
+  speed: number = 3,
+  perView: number = 1,
+  loop: boolean = true,
+): string {
+  return `${n}-${speed}-${perView === 2 ? 2 : 1}-${loop ? 'loop' : 'once'}`
+}
+
 export function buildSliderStyle(
   n: number,
   speed: number = 3,
@@ -148,13 +172,15 @@ export function buildSliderStyle(
   const starts = cloneCount > 0 ? (loop ? realCount : fullPageStarts) : fullPageStarts
 
   const T = starts * speed
+  const key = buildSliderKey(n, speed, perView, loop)
+  const autoRoot = `[data-isl][data-isl-auto][data-isl-key="${key}"]`
   const step = 100 / starts
   const hold = Math.max(step - 3, 1)
   const trackW = (trackSlideCount / pv) * 100
   const slideW = (100 / trackSlideCount).toFixed(3)
 
   // Track keyframes — translate by one slide width of the track each step
-  let trackKf = `@keyframes pbx-isl-r{0%,${hold.toFixed(3)}%{transform:translateX(0)}`
+  let trackKf = `@keyframes pbx-isl-r-${key}{0%,${hold.toFixed(3)}%{transform:translateX(0)}`
   for (let i = 1; i < starts; i++) {
     const tx = -((100 * i) / trackSlideCount).toFixed(3)
     const s = (i * step).toFixed(3)
@@ -178,15 +204,15 @@ export function buildSliderStyle(
     const aEnd = (i * step + hold).toFixed(3)
     const afterEnd = Math.min((i + 1) * step, 100).toFixed(3)
     if (i === 0) {
-      dotKfs += `@keyframes pbx-isl-da-${i}{0%,${aEnd}%{${dotOn}}${afterEnd}%,100%{${dotDim}}}`
+      dotKfs += `@keyframes pbx-isl-da-${key}-${i}{0%,${aEnd}%{${dotOn}}${afterEnd}%,100%{${dotDim}}}`
     } else if (i < starts) {
       const before = (i * step - 0.001).toFixed(3)
-      dotKfs += `@keyframes pbx-isl-da-${i}{0%,${before}%{${dotDim}}${aStart}%,${aEnd}%{${dotOn}}${afterEnd}%,100%{${dotDim}}}`
+      dotKfs += `@keyframes pbx-isl-da-${key}-${i}{0%,${before}%{${dotDim}}${aStart}%,${aEnd}%{${dotOn}}${afterEnd}%,100%{${dotDim}}}`
     } else {
-      dotKfs += `@keyframes pbx-isl-da-${i}{0%,100%{${dotDim}}}`
+      dotKfs += `@keyframes pbx-isl-da-${key}-${i}{0%,100%{${dotDim}}}`
     }
     const iter = loop ? 'infinite' : '1 forwards'
-    dotRules += `[data-isl][data-isl-auto] .pbx-isl-dot:nth-child(${i + 1}){animation:pbx-isl-da-${i} ${T}s ${iter}}`
+    dotRules += `${autoRoot} .pbx-isl-dot:nth-child(${i + 1}){animation:pbx-isl-da-${key}-${i} ${T}s ${iter}}`
   }
 
   // Per-num keyframes + rules (canvas editor highlight; mirrors dot active/idle)
@@ -199,15 +225,15 @@ export function buildSliderStyle(
     const aEnd = (i * step + hold).toFixed(3)
     const afterEnd = Math.min((i + 1) * step, 100).toFixed(3)
     if (i === 0) {
-      numKfs += `@keyframes pbx-isl-na-${i}{0%,${aEnd}%{${numOn}}${afterEnd}%,100%{${numDim}}}`
+      numKfs += `@keyframes pbx-isl-na-${key}-${i}{0%,${aEnd}%{${numOn}}${afterEnd}%,100%{${numDim}}}`
     } else if (i < starts) {
       const before = (i * step - 0.001).toFixed(3)
-      numKfs += `@keyframes pbx-isl-na-${i}{0%,${before}%{${numDim}}${aStart}%,${aEnd}%{${numOn}}${afterEnd}%,100%{${numDim}}}`
+      numKfs += `@keyframes pbx-isl-na-${key}-${i}{0%,${before}%{${numDim}}${aStart}%,${aEnd}%{${numOn}}${afterEnd}%,100%{${numDim}}}`
     } else {
-      numKfs += `@keyframes pbx-isl-na-${i}{0%,100%{${numDim}}}`
+      numKfs += `@keyframes pbx-isl-na-${key}-${i}{0%,100%{${numDim}}}`
     }
     const iter = loop ? 'infinite' : '1 forwards'
-    numRules += `[data-isl][data-isl-auto] .pbx-isl-nums span:nth-child(${i + 1}){animation:pbx-isl-na-${i} ${T}s ${iter}}`
+    numRules += `${autoRoot} .pbx-isl-nums span:nth-child(${i + 1}){animation:pbx-isl-na-${key}-${i} ${T}s ${iter}}`
   }
 
   // Builder active-slide rules (manual mode). Auto preview uses keyframe animations instead.
@@ -283,14 +309,14 @@ export function buildSliderStyle(
   // Auto-rotate: widen the track; column % is of that track so 2-up stays half the viewport.
   const autoTrackW = pv === 1 ? trackSlideCount * singlePeek : trackW
   const autoTrackMobile2Up = trackSlideCount * mobile2UpPeek
-  const autoTrackDesktop = `[data-isl][data-isl-auto] .pbx-isl-t{overflow:hidden!important;scroll-snap-type:none!important;width:${autoTrackW}%!important;animation:pbx-isl-r ${T}s ${animIter};pointer-events:none}`
+  const autoTrackDesktop = `${autoRoot} .pbx-isl-t{overflow:hidden!important;scroll-snap-type:none!important;width:${autoTrackW}%!important;animation:pbx-isl-r-${key} ${T}s ${animIter};pointer-events:none}`
   const autoSlideDesktop =
     pv === 2
-      ? `[data-isl][data-isl-auto][data-isl-per-view="2"] .pbx-isl-t{grid-auto-columns:${slideW}%!important}`
-      : `[data-isl][data-isl-auto][data-isl-per-view="1"] .pbx-isl-t,[data-isl][data-isl-auto]:not([data-isl-per-view]) .pbx-isl-t{grid-auto-columns:${slideW}%!important}`
+      ? `${autoRoot} .pbx-isl-t{grid-auto-columns:${slideW}%!important}`
+      : `${autoRoot} .pbx-isl-t{grid-auto-columns:${slideW}%!important}`
   const autoMobile2Up =
     pv === 2
-      ? `@media (max-width:767px){[data-isl][data-isl-auto][data-isl-per-view="2"] .pbx-isl-t{width:${autoTrackMobile2Up}%!important;grid-auto-columns:${slideW}%!important}}`
+      ? `@media (max-width:767px){${autoRoot} .pbx-isl-t{width:${autoTrackMobile2Up}%!important;grid-auto-columns:${slideW}%!important}}`
       : ''
   // Canvas: default / 1-up full width; 2-up half (mobile peeks).
   const canvasManualForce = [
@@ -340,6 +366,7 @@ export function buildSliderStyle(
  */
 export function normalizeSliderWrapClones(root: ParentNode): boolean {
   let changed = false
+  const designs = new Map<HTMLElement, Set<string>>()
 
   root.querySelectorAll<HTMLElement>('[data-isl]').forEach((container) => {
     const track = container.querySelector('.pbx-isl-t') as HTMLElement | null
@@ -422,14 +449,35 @@ export function normalizeSliderWrapClones(root: ParentNode): boolean {
 
     const speed = parseInt(container.getAttribute('data-isl-speed') || '3', 10) || 3
     const loop = container.getAttribute('data-isl-loop') !== 'false'
-    const section = container.closest('section')
-    const styleTag = section?.querySelector('style')
-    if (styleTag) {
-      const next = buildSliderStyle(realCount, speed, perView, loop)
-      if (styleTag.textContent !== next) {
-        styleTag.textContent = next
-        changed = true
-      }
+    const key = buildSliderKey(realCount, speed, perView, loop)
+    if (container.getAttribute('data-isl-key') !== key) {
+      container.setAttribute('data-isl-key', key)
+      changed = true
+    }
+    const onscroll = buildSliderOnscrollJs()
+    if (track.getAttribute('onscroll') !== onscroll) {
+      track.setAttribute('onscroll', onscroll)
+      changed = true
+    }
+
+    const home = container.closest('section') ?? container
+    if (!designs.has(home)) designs.set(home, new Set())
+    designs.get(home)?.add(buildSliderStyle(realCount, speed, perView, loop))
+  })
+
+  // A page that was cleaned on its way to the database can come back without the style.
+  designs.forEach((design, home) => {
+    const next = Array.from(design).join('')
+    let styleTag = Array.from(home.querySelectorAll('style')).find((el) =>
+      el.textContent?.includes('.pbx-isl-t'),
+    )
+    if (!styleTag) {
+      styleTag = home.ownerDocument.createElement('style')
+      home.prepend(styleTag)
+    }
+    if (styleTag.textContent !== next) {
+      styleTag.textContent = next
+      changed = true
     }
   })
 
@@ -472,9 +520,9 @@ export function restoreInlineSliderViewports(
   snaps: InlineSliderViewportSnapshot[],
 ): void {
   for (const snap of snaps) {
-    const section = Array.from(root.querySelectorAll<HTMLElement>('section[data-componentid]')).find(
-      (el) => el.getAttribute('data-componentid') === snap.componentId,
-    )
+    const section = Array.from(
+      root.querySelectorAll<HTMLElement>('section[data-componentid]'),
+    ).find((el) => el.getAttribute('data-componentid') === snap.componentId)
     if (!section) continue
 
     const container = section.querySelectorAll<HTMLElement>('[data-isl]')[snap.sliderOrdinal]

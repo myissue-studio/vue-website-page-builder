@@ -2761,6 +2761,10 @@ export class PageBuilderService {
     return this.getPersistableSections(pagebuilder).map((section) => {
       const sanitizedSection = this.cloneAndRemoveSelectionAttributes(section)
       sanitizedSection.removeAttribute('data-componentid')
+      // Which slide was open while editing is not part of the page: visitors start at the first one.
+      sanitizedSection.querySelectorAll('[data-isl-active]').forEach((slider) => {
+        slider.removeAttribute('data-isl-active')
+      })
       if (!sanitizedSection.getAttribute('data-component-title')) {
         sanitizedSection.setAttribute('data-component-title', 'Untitled Component')
       }

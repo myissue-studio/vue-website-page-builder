@@ -46,7 +46,7 @@ describe('slider-layout', () => {
   it('strips leftover clones on even counts and rebuilds style', () => {
     const section = document.createElement('section')
     const style = document.createElement('style')
-    style.textContent = 'old'
+    style.textContent = '.pbx-isl-t{}'
     section.appendChild(style)
 
     const container = document.createElement('div')
@@ -79,7 +79,7 @@ describe('slider-layout', () => {
   it('buildSliderStyle uses full-page starts for even 2-up counts', () => {
     const css = buildSliderStyle(4, 3, 2, true)
     // 3 starts (0,1,2) × 3s = 9s — not 4 starts which would leave last image alone
-    expect(css).toContain('animation:pbx-isl-r 9s infinite')
+    expect(css).toContain('animation:pbx-isl-r-4-3-2-loop 9s infinite')
     expect(css).toContain('width:200%!important')
     expect(css).toContain('font-family:Jost')
     expect(css).toContain('grid-auto-columns:50%')
@@ -112,7 +112,7 @@ describe('slider-layout', () => {
   it('normalizeSliderWrapClones defaults missing per-view to 1', () => {
     const section = document.createElement('section')
     const style = document.createElement('style')
-    style.textContent = 'old'
+    style.textContent = '.pbx-isl-t{}'
     section.appendChild(style)
 
     const container = document.createElement('div')
@@ -142,8 +142,9 @@ describe('slider-layout', () => {
 
   it('number/dot jumps do not page-clamp so the last slide stays reachable', () => {
     const js = buildSliderOnclickJs(4)
-    expect(js).toContain('if(idx>real.length-1)idx=real.length-1')
-    expect(js).not.toContain('real.length-pv')
+    // Only an auto slider clamps: it has no step after its last full page.
+    expect(js).toContain('if(auto){var pv=')
+    expect(buildSliderArrowOnclickJs(1)).toContain('if(true){var pv=')
   })
 
   it('enables arrows by default when data-isl-arrows is missing', () => {
@@ -213,5 +214,39 @@ describe('slider-layout', () => {
 
     expect(container.getAttribute('data-isl-active')).toBe('3')
     expect(track.scrollLeft).toBe(300)
+  })
+
+  it('brings back the style and clicks of a page that lost them', () => {
+    const section = document.createElement('section')
+    section.innerHTML =
+      '<style>.mine{color:red}</style><div data-isl="" data-isl-auto=""><div class="pbx-isl-t"><div></div><div></div><div></div></div>' +
+      '<div><div class="pbx-isl-nums"><span>1</span></div><div><span class="pbx-isl-dot"></span></div></div></div>'
+
+    expect(normalizeSliderWrapClones(section)).toBe(true)
+    const styles = section.querySelectorAll('style')
+    expect(styles.length).toBe(2)
+    expect(styles[0].textContent).toBe(buildSliderStyle(3, 3, 1, true))
+    expect(styles[1].textContent).toBe('.mine{color:red}')
+    expect(section.querySelector('.pbx-isl-dot')?.getAttribute('onclick')).toBe(
+      buildSliderOnclickJs(0),
+    )
+    expect(section.querySelector('.pbx-isl-next')?.getAttribute('onclick')).toBe(
+      buildSliderArrowOnclickJs(1),
+    )
+    // Nothing left to do the second time.
+    expect(normalizeSliderWrapClones(section)).toBe(false)
+  })
+
+  it('gives sliders with other settings their own animation', () => {
+    const section = document.createElement('section')
+    section.innerHTML =
+      '<div data-isl="" data-isl-auto=""><div class="pbx-isl-t"><div></div><div></div></div></div>' +
+      '<div data-isl="" data-isl-auto="" data-isl-speed="5"><div class="pbx-isl-t"><div></div><div></div><div></div></div></div>'
+
+    normalizeSliderWrapClones(section)
+    const css = section.querySelector('style')?.textContent ?? ''
+    expect(css).toContain('@keyframes pbx-isl-r-2-3-1-loop{')
+    expect(css).toContain('@keyframes pbx-isl-r-3-5-1-loop{')
+    expect(normalizeSliderWrapClones(section)).toBe(false)
   })
 })

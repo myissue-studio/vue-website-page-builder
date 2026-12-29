@@ -30,8 +30,8 @@ import {
 } from '../../../../utils/builder/edit-toolbar-popover-events'
 import {
   buildSliderOnclickJs,
-  buildSliderStyle,
   isSliderArrowsEnabled,
+  normalizeSliderWrapClones,
   syncSliderArrows,
   syncSliderWrapClones,
 } from '../../../../utils/builder/slider-layout'
@@ -418,7 +418,6 @@ const applySliderSettingsToDom = async () => {
   track.querySelectorAll(':scope > [data-isl-clone]').forEach((el) => el.remove())
 
   const section = container.closest('section')
-  const styleTag = section?.querySelector('style')
   const newCount = draftSliderImageCount.value
   const speed = draftSliderSpeed.value
   const perView = draftSliderPerView.value === 2 ? 2 : 1
@@ -506,7 +505,7 @@ const applySliderSettingsToDom = async () => {
 
   syncSliderArrows(container, showArrows)
 
-  if (styleTag) styleTag.textContent = buildSliderStyle(newCount, speed, perView, loop)
+  normalizeSliderWrapClones(section ?? container.parentElement ?? container)
 
   autoRotateTick.value++
   // Keep Vue `v-html` store in sync so remounts don't restore Material Symbol text glyphs.
