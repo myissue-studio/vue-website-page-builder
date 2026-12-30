@@ -128,7 +128,7 @@ const stopDrag = () => {
         />
         <button
           type="button"
-          class="pbx-absolute pbx-right-1.5 pbx-top-1.5 pbx-flex pbx-h-8 pbx-w-8 pbx-cursor-pointer pbx-items-center pbx-justify-center pbx-rounded-full pbx-border-none pbx-bg-white pbx-text-gray-700 pbx-shadow-md hover:pbx-text-red-600 disabled:pbx-cursor-not-allowed disabled:pbx-text-gray-300"
+          class="pbx-absolute pbx-right-1.5 pbx-top-1.5 pbx-flex pbx-h-8 pbx-w-8 pbx-cursor-pointer pbx-items-center pbx-justify-center pbx-rounded-full pbx-border-none pbx-bg-white pbx-p-0 pbx-text-gray-700 pbx-shadow-md hover:pbx-text-red-600 disabled:pbx-cursor-not-allowed disabled:pbx-text-gray-300"
           :disabled="slides.length <= FEWEST_SLIDER_IMAGES"
           :aria-label="`${translate('Remove')} ${index + 1}`"
           :title="
@@ -138,7 +138,9 @@ const stopDrag = () => {
           "
           @click="remove(index)"
         >
-          <span class="material-symbols-outlined pbx-text-[18px]" aria-hidden="true">close</span>
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="m4 4 10 10M14 4 4 14" stroke="currentColor" stroke-width="1.75" />
+          </svg>
         </button>
         <button
           type="button"
