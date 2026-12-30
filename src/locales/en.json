@@ -744,6 +744,7 @@
   "Line up pictures description": "Pictures next to each other start at the same height again. Only the extra padding and margin goes, all the rest of the page stays.",
   "Click an image to select it.": "Click an image to select it.",
   "Drag an image to another place, or use the arrows.": "Drag an image to another place, or use the arrows.",
+  "Change image": "Change image",
   "Add image": "Add image",
   "Move to the front": "Move to the front",
   "Move to the back": "Move to the back",

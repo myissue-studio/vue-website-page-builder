@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { inject, onBeforeUnmount, ref } from 'vue'
+import MediaLibraryModal from '../../../Modals/MediaLibraryModal.vue'
+import { getPageBuilder } from '../../../../composables/usePageBuilder'
 import { useTranslations } from '../../../../composables/useTranslations'
 import {
   MOST_SLIDER_IMAGES,
@@ -35,6 +37,29 @@ const add = () => {
   const key = Math.max(...slides.value.map((slide) => slide.key)) + 1
   slides.value = [...slides.value, { key, from: null, src: props.emptyPicture }]
 }
+
+const pageBuilderService = getPageBuilder()
+const customMediaComponent = inject<Record<string, unknown> | null>('CustomMediaComponent', null)
+const changedKey = ref<number | null>(null)
+
+const closeLibrary = () => {
+  if (changedKey.value === null) return
+  changedKey.value = null
+  pageBuilderService.onImageChosen = null
+}
+
+const changeImage = (slide: SliderPicture) => {
+  changedKey.value = slide.key
+  pageBuilderService.onImageChosen = ({ src }) => {
+    if (src) {
+      slides.value = slides.value.map((one) =>
+        one.key === changedKey.value ? { ...one, src } : one,
+      )
+    }
+    closeLibrary()
+  }
+}
+onBeforeUnmount(closeLibrary)
 
 // A finger scrolls the window, so on a phone people use the arrows.
 const startDrag = (event: PointerEvent, slide: SliderPicture) => {
@@ -115,6 +140,17 @@ const stopDrag = () => {
         >
           <span class="material-symbols-outlined pbx-text-[18px]" aria-hidden="true">close</span>
         </button>
+        <button
+          type="button"
+          data-change-image
+          class="pbx-mx-1.5 pbx-mt-1.5 pbx-flex pbx-h-9 pbx-w-[calc(100%-0.75rem)] pbx-cursor-pointer pbx-items-center pbx-justify-center pbx-gap-1.5 pbx-rounded-full pbx-border-none pbx-bg-gray-100 pbx-px-2 pbx-text-sm pbx-font-medium pbx-text-black hover:pbx-bg-gray-200"
+          @click="changeImage(slide)"
+        >
+          <span class="material-symbols-outlined pbx-text-[18px]" aria-hidden="true"
+            >photo_library</span
+          >
+          <span class="pbx-truncate">{{ translate('Change image') }}</span>
+        </button>
         <div class="pbx-flex pbx-items-center pbx-justify-between pbx-px-1.5 pbx-py-1">
           <button
             type="button"
@@ -154,6 +190,16 @@ const stopDrag = () => {
         {{ translate('Add image') }}
       </button>
     </TransitionGroup>
+    <MediaLibraryModal
+      v-if="changedKey !== null"
+      :open="true"
+      :title="translate('Media Library')"
+      :description="null"
+      :firstButtonText="translate('Close')"
+      :secondButtonText="translate('Select image')"
+      :customMediaComponent="customMediaComponent ?? undefined"
+      @firstMediaButtonFunction="closeLibrary"
+    />
   </div>
 </template>
 

@@ -407,7 +407,7 @@ const convertToComponentObject = function (comp: {
             :hint="blockDescription(comp.title)"
             @click="handleDropComponent(convertToComponentObject(comp))"
           >
-            <ComponentThumbnail :htmlCode="comp.html_code" :containerHeight="130" fit="cover" />
+            <ComponentThumbnail :htmlCode="comp.html_code" :containerHeight="170" fit="cover" />
           </ModalPreviewCard>
         </div>
         <button

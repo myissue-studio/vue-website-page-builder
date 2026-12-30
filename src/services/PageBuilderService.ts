@@ -5059,6 +5059,14 @@ export class PageBuilderService {
 
       pagebuilder.querySelectorAll('[selected]').forEach((el) => el.removeAttribute('selected'))
       img.setAttribute('selected', '')
+      // No click on the canvas came first, and without the section the toolbar misses its buttons.
+      const sectionId = container
+        .closest('section[data-componentid]')
+        ?.getAttribute('data-componentid')
+      const section = this.pageBuilderStateStore.getComponents?.find(
+        (component) => String(component.id) === sectionId,
+      )
+      if (section) this.pageBuilderStateStore.setComponent(section)
       this.pageBuilderStateStore.setElement(img)
       this.setBasePrimaryImageFromSelectedElement()
       return

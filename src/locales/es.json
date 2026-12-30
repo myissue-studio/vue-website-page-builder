@@ -746,6 +746,7 @@
   "Line up pictures description": "Las imágenes contiguas vuelven a empezar a la misma altura. Solo se quita el espacio adicional, el resto de la página no cambia.",
   "Click an image to select it.": "Haz clic en una imagen para seleccionarla.",
   "Drag an image to another place, or use the arrows.": "Arrastra una imagen a otro lugar o usa las flechas.",
+  "Change image": "Cambiar imagen",
   "Add image": "Añadir imagen",
   "Move to the front": "Mover hacia delante",
   "Move to the back": "Mover hacia atrás",

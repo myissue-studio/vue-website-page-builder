@@ -69,7 +69,7 @@ const slider = computed(() => {
         </div>
       </template>
       <HtmlActionButton
-        icon="adjust"
+        icon="view_carousel"
         :label="translate('Open slider settings')"
         :hint="translate('Autoplay, slides & timing')"
         @click="$emit('open')"

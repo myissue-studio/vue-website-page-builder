@@ -11,7 +11,7 @@ const props = withDefaults(
     /** Maximum visual height in px for the preview box. With fit="contain", tall
      *  content is scaled down so the full component stays visible within this height. */
     maxHeight?: number
-    /** 'cover': a box of containerHeight, filled over its full width.
+    /** 'cover': a box of containerHeight, with all of the content in it.
      *  Content that is shorter than the box sits in the middle.
      *  'contain' (default): scale to fit width; shrink further if needed so the
      *  full component height is visible within maxHeight (no bottom clipping). */
@@ -39,10 +39,10 @@ const measuredContentHeight = ref<number | null>(null)
 // For contain: shrink scale when height would exceed maxHeight so nothing is clipped.
 const effectiveScale = computed(() => {
   if (props.fit === 'cover') {
-    // A bit too tall: a little smaller, so all of it shows. Much too tall: the top is enough.
-    const wholeScale = props.containerHeight / (measuredContentHeight.value || 1)
-    const shrinks = wholeScale < widthScale.value && wholeScale >= widthScale.value * 0.4
-    return measuredContentHeight.value && shrinks ? wholeScale : widthScale.value
+    if (!measuredContentHeight.value) return widthScale.value
+    // All of it shows. Only a very tall one, such as a whole page, would become too small to see.
+    const wholeScale = props.containerHeight / measuredContentHeight.value
+    return Math.min(widthScale.value, Math.max(wholeScale, widthScale.value * 0.25))
   }
   if (measuredContentHeight.value === null || measuredContentHeight.value <= 0) {
     return widthScale.value

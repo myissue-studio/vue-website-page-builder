@@ -108,8 +108,8 @@ const isSliderSettingsDirty = computed(() => {
   return (
     draftSliderAutoRotate.value !== baseline.autoRotate ||
     draftSliderSpeed.value !== baseline.speed ||
-    draftSliderPictures.value.map((slide) => slide.key).join() !==
-      baseline.pictures.map((slide) => slide.key).join() ||
+    draftSliderPictures.value.map((slide) => `${slide.key} ${slide.src}`).join() !==
+      baseline.pictures.map((slide) => `${slide.key} ${slide.src}`).join() ||
     draftSliderPerView.value !== baseline.perView ||
     draftSliderLoop.value !== baseline.loop ||
     draftSliderShowArrows.value !== baseline.showArrows
@@ -1280,7 +1280,21 @@ defineExpose({
             class="pbx-h-8 pbx-w-8 pbx-rounded-sm pbx-flex pbx-items-center pbx-justify-center pbx-aspect-square pbx-text-myPrimaryDarkGrayColor pbx-border pbx-border-gray-500 pbx-cursor-pointer pbx-transition-all pbx-duration-200 pbx-ease-in-out hover:pbx-shadow-md hover:pbx-text-yellow-500 focus-visible:pbx-ring-0 pbx-transition-transform pbx-duration-200 pbx-text-myPrimaryDarkGrayColor"
             :title="translate('Slider Settings')"
           >
-            <span class="material-symbols-outlined"> adjust </span>
+            <span
+              ><svg
+                fill="currentColor"
+                height="22"
+                viewBox="0 0 22 22"
+                width="22"
+                xmlns="http://www.w3.org/2000/svg"
+                style="display: block"
+              >
+                <path
+                  clip-rule="evenodd"
+                  d="M20.5 6.5L7 20H2v-5L15.5 1.5l5 5zm-7.823.651L4 15.828V18h2.172l8.677-8.677-2.172-2.172zm3.586.758L17.672 6.5 15.5 4.328l-1.409 1.41 2.172 2.17z"
+                  fill-rule="evenodd"
+                ></path></svg
+            ></span>
           </div>
         </template>
 

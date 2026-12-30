@@ -41,6 +41,17 @@ describe('slider pictures', () => {
     expect(track.children[1].querySelector('a')?.getAttribute('href')).toBe('/a')
   })
 
+  it('changes the picture of a slide that stays and of a new one', () => {
+    const track = makeTrack()
+    const slides = readSliderPictures(track)
+    track.querySelector('[data-isl-clone]')?.remove()
+    slides[0].src = 'other.jpg'
+    slides.push({ key: 9, from: null, src: 'chosen.jpg' })
+    orderSlides(track, slides, makeSlide)
+    expect(sources(track)).toEqual(['other.jpg', 'b.jpg', 'c.jpg', 'chosen.jpg'])
+    expect(track.children[0].querySelector('a')?.getAttribute('href')).toBe('/a')
+  })
+
   it('does not move a slide out of the list', () => {
     const slides = readSliderPictures(makeTrack())
     expect(moveSlide(slides, 0, -1)).toBe(slides)
