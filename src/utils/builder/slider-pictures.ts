@@ -40,3 +40,10 @@ export function orderSlides(
     ),
   )
 }
+
+/** Shows this image of the slider and selects it, like a click on its number. */
+export function goToSlide(container: Element, index: number): void {
+  const number = container.querySelectorAll<HTMLElement>('.pbx-isl-nums span')[index]
+  if (number) number.click()
+  else container.querySelector('.pbx-isl-t')?.children[index]?.querySelector('img')?.click()
+}

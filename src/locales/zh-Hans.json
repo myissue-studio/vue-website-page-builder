@@ -741,6 +741,7 @@
   "The pictures are in line": "图片已对齐",
   "All pictures are in line already": "所有图片都已对齐",
   "Line up pictures description": "相邻的图片重新从同一高度开始。只去除多余的间距，页面其余部分保持不变。",
+  "Click an image to select it.": "点击图片即可选择。",
   "Drag an image to another place, or use the arrows.": "将图片拖到其他位置，或使用箭头。",
   "Add image": "添加图片",
   "Move to the front": "前移",

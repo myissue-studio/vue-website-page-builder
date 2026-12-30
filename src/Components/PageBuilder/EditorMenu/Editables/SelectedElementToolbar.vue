@@ -537,16 +537,15 @@ const activeSlideIndex = computed(() => {
   return -1
 })
 
-watch(activeSlideIndex, (idx) => {
-  if (!(getElement.value instanceof HTMLElement)) return
-  const container = getElement.value.closest('[data-isl]') as HTMLElement | null
-  if (!container) return
-  if (idx >= 0) {
-    container.setAttribute('data-isl-active', String(idx))
-  } else {
-    container.removeAttribute('data-isl-active')
-  }
-})
+// This toolbar is made again for each selection, so the first value counts too.
+watch(
+  activeSlideIndex,
+  (idx) => {
+    if (idx < 0 || !(getElement.value instanceof HTMLElement)) return
+    getElement.value.closest('[data-isl]')?.setAttribute('data-isl-active', String(idx))
+  },
+  { immediate: true },
+)
 
 const getShowModalTipTap = computed(() => {
   const result = pageBuilderStateStore.getShowModalTipTap
