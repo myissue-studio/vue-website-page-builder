@@ -499,11 +499,13 @@ async function insertSelectedProducts() {
 
       <div class="pbx-mt-6 pbx-mb-12">
         <div>
-          <div class="pbx-min-h-full pbx-max-h-full pbx-flex pbx-gap-6 pbx-productSettingsSection">
+          <div
+            class="pbx-min-h-full pbx-max-h-full pbx-flex pbx-flex-col md:pbx-flex-row pbx-gap-6 pbx-productSettingsSection"
+          >
             <div class="md:pbx-w-9/12 pbx-w-full pbx-pr-1 pbx-rounded-lg pbx-overflow-y-auto">
               <div
                 v-if="filteredProducts.length"
-                class="pbx-grid pbx-grid-cols-1 sm:pbx-grid-cols-2 lg:pbx-grid-cols-4 md:pbx-grid-cols-3 pbx-gap-4"
+                class="pbx-grid pbx-grid-cols-2 lg:pbx-grid-cols-4 md:pbx-grid-cols-3 pbx-gap-2 sm:pbx-gap-4"
               >
                 <button
                   v-for="product in filteredProducts"

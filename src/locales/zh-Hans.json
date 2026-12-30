@@ -535,8 +535,6 @@
   "Open slider settings": "打开滑块设置",
   "Autoplay, slides & timing": "自动播放、幻灯片与时间",
   "Auto Rotate": "自动旋转",
-  "Number of images": "图片数量",
-  "These images are removed when you save:": "保存后将移除以下图片：",
   "Slides per view": "每屏幻灯片数",
   "Loop": "循环",
   "Show arrows": "显示箭头",
@@ -742,5 +740,10 @@
   "The pictures in this row are not in line": "此行的图片没有对齐",
   "The pictures are in line": "图片已对齐",
   "All pictures are in line already": "所有图片都已对齐",
-  "Line up pictures description": "相邻的图片重新从同一高度开始。只去除多余的间距，页面其余部分保持不变。"
+  "Line up pictures description": "相邻的图片重新从同一高度开始。只去除多余的间距，页面其余部分保持不变。",
+  "Drag an image to another place, or use the arrows.": "将图片拖到其他位置，或使用箭头。",
+  "Add image": "添加图片",
+  "Move to the front": "前移",
+  "Move to the back": "后移",
+  "A slider needs at least two images": "滑块至少需要两张图片"
 }

@@ -535,8 +535,6 @@
   "Open slider settings": "スライダー設定を開く",
   "Autoplay, slides & timing": "自動再生、スライド、タイミング",
   "Auto Rotate": "自動回転",
-  "Number of images": "画像数",
-  "These images are removed when you save:": "保存すると次の画像が削除されます:",
   "Slides per view": "表示スライド数",
   "Loop": "ループ",
   "Show arrows": "矢印を表示",
@@ -742,5 +740,10 @@
   "The pictures in this row are not in line": "この行の画像は揃っていません",
   "The pictures are in line": "画像が揃いました",
   "All pictures are in line already": "すべての画像はすでに揃っています",
-  "Line up pictures description": "並んだ画像が再び同じ高さから始まります。余分な余白だけを取り除き、ページの他の部分は変わりません。"
+  "Line up pictures description": "並んだ画像が再び同じ高さから始まります。余分な余白だけを取り除き、ページの他の部分は変わりません。",
+  "Drag an image to another place, or use the arrows.": "画像を別の場所にドラッグするか、矢印を使ってください。",
+  "Add image": "画像を追加",
+  "Move to the front": "前へ移動",
+  "Move to the back": "後ろへ移動",
+  "A slider needs at least two images": "スライダーには少なくとも2枚の画像が必要です"
 }

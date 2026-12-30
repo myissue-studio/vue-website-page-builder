@@ -535,8 +535,6 @@
   "Open slider settings": "Открыть настройки слайдера",
   "Autoplay, slides & timing": "Автопрокрутка, слайды и тайминг",
   "Auto Rotate": "Автовращение",
-  "Number of images": "Количество изображений",
-  "These images are removed when you save:": "Эти изображения будут удалены при сохранении:",
   "Slides per view": "Слайдов в виду",
   "Loop": "Зацикливание",
   "Show arrows": "Показать стрелки",
@@ -742,5 +740,10 @@
   "The pictures in this row are not in line": "Изображения в этом ряду не выровнены",
   "The pictures are in line": "Изображения выровнены",
   "All pictures are in line already": "Все изображения уже выровнены",
-  "Line up pictures description": "Соседние изображения снова начинаются на одной высоте. Убираются только лишние отступы, остальная страница не меняется."
+  "Line up pictures description": "Соседние изображения снова начинаются на одной высоте. Убираются только лишние отступы, остальная страница не меняется.",
+  "Drag an image to another place, or use the arrows.": "Перетащите изображение на другое место или используйте стрелки.",
+  "Add image": "Добавить изображение",
+  "Move to the front": "Ближе к началу",
+  "Move to the back": "Ближе к концу",
+  "A slider needs at least two images": "В слайдере должно быть не меньше двух изображений"
 }

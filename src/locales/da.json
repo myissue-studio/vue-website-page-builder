@@ -535,8 +535,6 @@
   "Open slider settings": "Åbn skyderindstillinger",
   "Autoplay, slides & timing": "Autoplay, slides og timing",
   "Auto Rotate": "Automatisk rotation",
-  "Number of images": "Antal billeder",
-  "These images are removed when you save:": "Disse billeder fjernes, når du gemmer:",
   "Slides per view": "Slides pr. visning",
   "Loop": "Loop",
   "Show arrows": "Vis pile",
@@ -740,5 +738,10 @@
   "The pictures in this row are not in line": "Billederne i denne række står ikke på linje",
   "The pictures are in line": "Billederne står på linje",
   "All pictures are in line already": "Alle billeder står allerede på linje",
-  "Line up pictures description": "Billeder ved siden af hinanden starter igen i samme højde. Kun den ekstra afstand fjernes, resten af siden forbliver, som den er."
+  "Line up pictures description": "Billeder ved siden af hinanden starter igen i samme højde. Kun den ekstra afstand fjernes, resten af siden forbliver, som den er.",
+  "Drag an image to another place, or use the arrows.": "Træk et billede til en anden plads, eller brug pilene.",
+  "Add image": "Tilføj billede",
+  "Move to the front": "Flyt frem",
+  "Move to the back": "Flyt tilbage",
+  "A slider needs at least two images": "En slider skal have mindst to billeder"
 }
