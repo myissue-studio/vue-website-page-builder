@@ -535,8 +535,6 @@
   "Open slider settings": "स्लाइडर सेटिंग्स खोलें",
   "Autoplay, slides & timing": "ऑटोप्ले, स्लाइड और टाइमिंग",
   "Auto Rotate": "स्वतः घुमाएँ",
-  "Number of images": "छवियों की संख्या",
-  "These images are removed when you save:": "सहेजने पर ये चित्र हटा दिए जाएँगे:",
   "Slides per view": "प्रति दृश्य स्लाइड",
   "Loop": "लूप",
   "Show arrows": "तीर दिखाएं",
@@ -742,5 +740,10 @@
   "The pictures in this row are not in line": "इस पंक्ति के चित्र एक सीध में नहीं हैं",
   "The pictures are in line": "चित्र एक सीध में हैं",
   "All pictures are in line already": "सभी चित्र पहले से एक सीध में हैं",
-  "Line up pictures description": "साथ-साथ रखे चित्र फिर से एक ही ऊँचाई से शुरू होते हैं। केवल अतिरिक्त जगह हटती है, बाकी पेज वैसा ही रहता है।"
+  "Line up pictures description": "साथ-साथ रखे चित्र फिर से एक ही ऊँचाई से शुरू होते हैं। केवल अतिरिक्त जगह हटती है, बाकी पेज वैसा ही रहता है।",
+  "Drag an image to another place, or use the arrows.": "चित्र को खींचकर दूसरी जगह ले जाएँ, या तीरों का उपयोग करें।",
+  "Add image": "चित्र जोड़ें",
+  "Move to the front": "आगे ले जाएँ",
+  "Move to the back": "पीछे ले जाएँ",
+  "A slider needs at least two images": "स्लाइडर में कम से कम दो चित्र होने चाहिए"
 }

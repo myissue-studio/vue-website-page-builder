@@ -12,6 +12,12 @@ import { getPageBuilder } from '../../../../composables/usePageBuilder'
 import { useTranslations } from '../../../../composables/useTranslations'
 import { useToast } from '../../../../composables/useToast'
 import SliderIcon from '../../../Icons/SliderIcon.vue'
+import SliderPicturesField from './SliderPicturesField.vue'
+import {
+  orderSlides,
+  readSliderPictures,
+  type SliderPicture,
+} from '../../../../utils/builder/slider-pictures'
 import ShoppingIcon from '../../../Icons/ShoppingIcon.vue'
 import ProductSectionSettingsFields from './ProductSectionSettingsFields.vue'
 import type {
@@ -72,14 +78,14 @@ const autoRotateTick = ref(0)
 const showSliderModal = ref(false)
 const draftSliderAutoRotate = ref(false)
 const draftSliderSpeed = ref(3)
-const draftSliderImageCount = ref(3)
+const draftSliderPictures = ref<SliderPicture[]>([])
 const draftSliderPerView = ref(1)
 const draftSliderLoop = ref(true)
 const draftSliderShowArrows = ref(true)
 const sliderSettingsBaseline = ref<{
   autoRotate: boolean
   speed: number
-  imageCount: number
+  pictures: SliderPicture[]
   perView: number
   loop: boolean
   showArrows: boolean
@@ -102,7 +108,8 @@ const isSliderSettingsDirty = computed(() => {
   return (
     draftSliderAutoRotate.value !== baseline.autoRotate ||
     draftSliderSpeed.value !== baseline.speed ||
-    draftSliderImageCount.value !== baseline.imageCount ||
+    draftSliderPictures.value.map((slide) => slide.key).join() !==
+      baseline.pictures.map((slide) => slide.key).join() ||
     draftSliderPerView.value !== baseline.perView ||
     draftSliderLoop.value !== baseline.loop ||
     draftSliderShowArrows.value !== baseline.showArrows
@@ -114,7 +121,7 @@ const readSliderSettingsFromDom = () => {
     return {
       autoRotate: false,
       speed: 3,
-      imageCount: 3,
+      pictures: [],
       perView: 1,
       loop: true,
       showArrows: true,
@@ -125,7 +132,7 @@ const readSliderSettingsFromDom = () => {
     return {
       autoRotate: false,
       speed: 3,
-      imageCount: 3,
+      pictures: [],
       perView: 1,
       loop: true,
       showArrows: true,
@@ -133,13 +140,10 @@ const readSliderSettingsFromDom = () => {
   }
   const track = container.querySelector('.pbx-isl-t')
   const perViewRaw = parseInt(container.getAttribute('data-isl-per-view') || '1', 10)
-  const realSlideCount = track
-    ? Array.from(track.children).filter((child) => !child.hasAttribute('data-isl-clone')).length
-    : 3
   return {
     autoRotate: container.hasAttribute('data-isl-auto'),
     speed: parseInt(container.getAttribute('data-isl-speed') || '3', 10),
-    imageCount: realSlideCount,
+    pictures: track ? readSliderPictures(track) : [],
     perView: perViewRaw === 2 ? 2 : 1,
     loop: container.getAttribute('data-isl-loop') !== 'false',
     showArrows: isSliderArrowsEnabled(container),
@@ -150,20 +154,13 @@ const openSliderSettings = () => {
   const current = readSliderSettingsFromDom()
   draftSliderAutoRotate.value = current.autoRotate
   draftSliderSpeed.value = current.speed
-  draftSliderImageCount.value = current.imageCount
+  draftSliderPictures.value = current.pictures
   draftSliderPerView.value = current.perView
   draftSliderLoop.value = current.loop
   draftSliderShowArrows.value = current.showArrows
   sliderSettingsBaseline.value = { ...current }
   showSliderModal.value = true
 }
-
-/** Fewer images: the numbers of the ones at the end that Save takes away. */
-const sliderImagesToRemove = computed(() => {
-  const now = sliderSettingsBaseline.value?.imageCount ?? 0
-  const next = draftSliderImageCount.value
-  return Array.from({ length: Math.max(0, now - next) }, (_, i) => next + i + 1)
-})
 
 const closeSliderSettings = () => {
   showSliderModal.value = false
@@ -389,10 +386,6 @@ const changeSliderSpeed = (n: number) => {
   draftSliderSpeed.value = n
 }
 
-const changeSlideCount = (newCount: number) => {
-  draftSliderImageCount.value = newCount
-}
-
 // Like every other choice in this window: only Save changes the slider, Close leaves it alone.
 const changeSliderPerView = (n: number) => {
   draftSliderPerView.value = n === 2 ? 2 : 1
@@ -424,33 +417,24 @@ const applySliderSettingsToDom = async () => {
   track.querySelectorAll(':scope > [data-isl-clone]').forEach((el) => el.remove())
 
   const section = container.closest('section')
-  const newCount = draftSliderImageCount.value
+  const newCount = draftSliderPictures.value.length
   const speed = draftSliderSpeed.value
   const perView = draftSliderPerView.value === 2 ? 2 : 1
   const loop = draftSliderLoop.value
   const showArrows = draftSliderShowArrows.value
-  const currentCount = track.children.length
-  if (newCount > currentCount) {
-    const firstImg = track.querySelector('img') as HTMLImageElement | null
-    const placeholderSrc = getPlaceholderImageDataUrl()
-    for (let i = currentCount; i < newCount; i++) {
-      const slide = document.createElement('div')
-      slide.style.scrollSnapAlign = 'start'
-      const img = document.createElement('img')
-      img.src = placeholderSrc
-      img.style.width = firstImg?.style.width || '100%'
-      img.style.aspectRatio = firstImg?.style.aspectRatio || '16/9'
-      img.style.objectFit = firstImg?.style.objectFit || 'cover'
-      img.style.display = 'block'
-      img.alt = `Slide ${i + 1}`
-      slide.appendChild(img)
-      track.appendChild(slide)
-    }
-  } else if (newCount < currentCount) {
-    for (let i = currentCount - 1; i >= newCount; i--) {
-      track.children[i]?.remove()
-    }
-  }
+  const firstImg = track.querySelector('img') as HTMLImageElement | null
+  orderSlides(track, draftSliderPictures.value, (index) => {
+    const slide = document.createElement('div')
+    const img = document.createElement('img')
+    img.src = getPlaceholderImageDataUrl()
+    img.style.width = firstImg?.style.width || '100%'
+    img.style.aspectRatio = firstImg?.style.aspectRatio || '16/9'
+    img.style.objectFit = firstImg?.style.objectFit || 'cover'
+    img.style.display = 'block'
+    img.alt = `Slide ${index + 1}`
+    slide.appendChild(img)
+    return slide
+  })
 
   Array.from(track.children).forEach((child) => {
     if (child instanceof HTMLElement) {
@@ -1408,32 +1392,12 @@ defineExpose({
                 <div class="pbx-flex pbx-flex-col pbx-gap-5">
                   <div>
                     <p class="pbx-text-xs pbx-font-medium pbx-text-gray-500 pbx-mb-2 pbx-mt-0">
-                      {{ translate('Number of images') }}
+                      {{ translate('Images') }}
                     </p>
-                    <div class="pbx-flex pbx-flex-wrap pbx-gap-2">
-                      <button
-                        v-for="n in [2, 3, 4, 5, 6]"
-                        :key="n"
-                        type="button"
-                        @click="changeSlideCount(n)"
-                        class="pbx-h-10 pbx-min-w-10 pbx-px-3 pbx-rounded-lg pbx-text-sm pbx-font-medium pbx-cursor-pointer pbx-flex pbx-items-center pbx-justify-center pbx-border pbx-border-solid pbx-transition-colors"
-                        :class="
-                          draftSliderImageCount === n
-                            ? 'pbx-editChromeActive pbx-border-myPrimaryLinkColor'
-                            : 'pbx-bg-white pbx-text-gray-700 pbx-border-gray-200 hover:pbx-border-gray-300 hover:pbx-bg-gray-50'
-                        "
-                      >
-                        {{ n }}
-                      </button>
-                    </div>
-                    <p
-                      v-if="sliderImagesToRemove.length"
-                      role="status"
-                      class="pbx-text-xs pbx-font-medium pbx-text-red-600 pbx-mt-2 pbx-mb-0"
-                    >
-                      {{ translate('These images are removed when you save:') }}
-                      {{ sliderImagesToRemove.join(', ') }}
-                    </p>
+                    <SliderPicturesField
+                      v-model="draftSliderPictures"
+                      :empty-picture="getPlaceholderImageDataUrl()"
+                    />
                   </div>
 
                   <div>

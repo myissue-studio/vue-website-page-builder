@@ -535,8 +535,6 @@
   "Open slider settings": "Open slider settings",
   "Autoplay, slides & timing": "Autoplay, slides & timing",
   "Auto Rotate": "Auto Rotate",
-  "Number of images": "Number of images",
-  "These images are removed when you save:": "These images are removed when you save:",
   "Slides per view": "Slides per view",
   "Loop": "Loop",
   "Show arrows": "Show arrows",
@@ -740,5 +738,10 @@
   "The pictures in this row are not in line": "The pictures in this row are not in line",
   "The pictures are in line": "The pictures are in line",
   "All pictures are in line already": "All pictures are in line already",
-  "Line up pictures description": "Pictures next to each other start at the same height again. Only the extra padding and margin goes, all the rest of the page stays."
+  "Line up pictures description": "Pictures next to each other start at the same height again. Only the extra padding and margin goes, all the rest of the page stays.",
+  "Drag an image to another place, or use the arrows.": "Drag an image to another place, or use the arrows.",
+  "Add image": "Add image",
+  "Move to the front": "Move to the front",
+  "Move to the back": "Move to the back",
+  "A slider needs at least two images": "A slider needs at least two images"
 }

@@ -535,8 +535,6 @@
   "Open slider settings": "Abrir configuración del slider",
   "Autoplay, slides & timing": "Reproducción automática, diapositivas y tiempo",
   "Auto Rotate": "Rotación automática",
-  "Number of images": "Número de imágenes",
-  "These images are removed when you save:": "Estas imágenes se eliminarán al guardar:",
   "Slides per view": "Diapositivas por vista",
   "Loop": "Bucle",
   "Show arrows": "Mostrar flechas",
@@ -742,5 +740,10 @@
   "The pictures in this row are not in line": "Las imágenes de esta fila no están alineadas",
   "The pictures are in line": "Las imágenes están alineadas",
   "All pictures are in line already": "Todas las imágenes ya están alineadas",
-  "Line up pictures description": "Las imágenes contiguas vuelven a empezar a la misma altura. Solo se quita el espacio adicional, el resto de la página no cambia."
+  "Line up pictures description": "Las imágenes contiguas vuelven a empezar a la misma altura. Solo se quita el espacio adicional, el resto de la página no cambia.",
+  "Drag an image to another place, or use the arrows.": "Arrastra una imagen a otro lugar o usa las flechas.",
+  "Add image": "Añadir imagen",
+  "Move to the front": "Mover hacia delante",
+  "Move to the back": "Mover hacia atrás",
+  "A slider needs at least two images": "Un slider necesita al menos dos imágenes"
 }

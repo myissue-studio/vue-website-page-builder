@@ -535,8 +535,6 @@
   "Open slider settings": "فتح إعدادات السلايدر",
   "Autoplay, slides & timing": "التشغيل التلقائي والشرائح والتوقيت",
   "Auto Rotate": "التدوير التلقائي",
-  "Number of images": "عدد الصور",
-  "These images are removed when you save:": "ستُزال هذه الصور عند الحفظ:",
   "Slides per view": "شرائح لكل عرض",
   "Loop": "تكرار",
   "Show arrows": "إظهار الأسهم",
@@ -742,5 +740,10 @@
   "The pictures in this row are not in line": "الصور في هذا الصف غير متحاذية",
   "The pictures are in line": "الصور متحاذية",
   "All pictures are in line already": "كل الصور متحاذية بالفعل",
-  "Line up pictures description": "تبدأ الصور المتجاورة من الارتفاع نفسه من جديد. تُزال المسافة الزائدة فقط، ويبقى باقي الصفحة كما هو."
+  "Line up pictures description": "تبدأ الصور المتجاورة من الارتفاع نفسه من جديد. تُزال المسافة الزائدة فقط، ويبقى باقي الصفحة كما هو.",
+  "Drag an image to another place, or use the arrows.": "اسحب الصورة إلى مكان آخر أو استخدم الأسهم.",
+  "Add image": "إضافة صورة",
+  "Move to the front": "نقل إلى الأمام",
+  "Move to the back": "نقل إلى الخلف",
+  "A slider needs at least two images": "يحتاج السلايدر إلى صورتين على الأقل"
 }
