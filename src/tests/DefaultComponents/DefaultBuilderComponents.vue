@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, nextTick, watch } from 'vue'
 import { getComponentHelpers } from '../../utils/html-elements/componentHelpers'
 import components from '../../utils/html-elements/component'
 import themes from '../../utils/html-elements/themes'
@@ -11,8 +11,6 @@ import { useTranslations } from '../../composables/useTranslations'
 import { useToast } from '../../composables/useToast'
 import { sharedPageBuilderStore } from '../../stores/shared-store'
 import ComponentThumbnail from '../../Components/ComponentThumbnail.vue'
-import ModalFilterChip from '../../Components/Modals/ModalFilterChip.vue'
-import ModalLibraryCard from '../../Components/Modals/ModalLibraryCard.vue'
 import ModalPreviewCard from '../../Components/Modals/ModalPreviewCard.vue'
 import ConfirmActionModal from '../../Components/Modals/ConfirmActionModal.vue'
 import LinkStyleSettingsPanel from '../../Components/PageBuilder/EditorMenu/Editables/LinkStyleSettingsPanel.vue'
@@ -36,14 +34,17 @@ const isLoading = ref(false)
 
 const searchQuery = ref('')
 
-const selectedThemeSelection = ref('Components')
-
-const componentOrThemes = computed(() => {
-  return ['Components', 'Themes']
+type LibraryTab = 'Sections' | 'Text & buttons' | 'Themes'
+const tabs: LibraryTab[] = ['Sections', 'Text & buttons', 'Themes']
+const selectedTab = ref<LibraryTab>('Sections')
+/** Each tab keeps its own category. */
+const selectedCategories = ref<Record<LibraryTab, string>>({
+  Sections: 'All',
+  'Text & buttons': 'All',
+  Themes: 'All',
 })
-const selectedCategory = ref('All')
+const selectedCategory = computed(() => selectedCategories.value[selectedTab.value])
 
-const selectedHelperCategory = ref('All')
 const helperButtonStyle = ref<ProductButtonStyle>('button')
 const helperOpenInNewTab = ref(true)
 const helperRoundedButtons = ref(true)
@@ -52,82 +53,92 @@ const availableHelpers = computed(() =>
   getComponentHelpers(pageBuilderStateStore.getPageBuilderConfig),
 )
 
-const helperCategories = computed(() => {
-  const allCategories = availableHelpers.value.map((comp) => comp.category)
-  return ['All', ...new Set(allCategories)]
+type LibraryItem = { title: string; category: string | string[] }
+
+const categoriesOf = (item: LibraryItem): string[] =>
+  Array.isArray(item.category) ? item.category : [item.category]
+
+/** What people use most comes first, the rest keeps its order. */
+const FIRST_SECTIONS = [
+  'Image Slider',
+  'Single Image',
+  'Two Square Images',
+  'Split Image Right',
+  'Show Multiple Products',
+  'Hero With Image',
+]
+const FIRST_CATEGORIES = ['Images', 'Sliders', 'Images & Text', 'Products', 'Hero']
+
+const firstOf = <T,>(items: T[], first: string[], nameOf: (item: T) => string): T[] => [
+  ...first.flatMap((name) => items.filter((item) => nameOf(item) === name)),
+  ...items.filter((item) => !first.includes(nameOf(item))),
+]
+
+const sections = firstOf(components[0].components.data, FIRST_SECTIONS, (comp) => comp.title)
+
+const itemsOfTab = computed<LibraryItem[]>(() => {
+  if (selectedTab.value === 'Sections') return sections
+  if (selectedTab.value === 'Themes') return themes[0].themes.data
+  return availableHelpers.value
 })
-
-const showButtonsHelperStyleControls = computed(
-  () => selectedThemeSelection.value === 'Components' && selectedHelperCategory.value === 'Buttons',
-)
-
-const componentCategoriesOf = (comp: { category: string | string[] }): string[] =>
-  Array.isArray(comp.category) ? comp.category : [comp.category]
 
 const categories = computed(() => {
-  const allCategories = components[0].components.data.flatMap(componentCategoriesOf)
-  return ['All', ...new Set(allCategories)]
+  const all = [...new Set(itemsOfTab.value.flatMap(categoriesOf))]
+  return ['All', ...firstOf(all, FIRST_CATEGORIES, (category) => category)]
 })
 
-const filteredComponents = computed(() => {
-  const query = searchQuery.value.trim().toLowerCase()
-  const byCategory =
-    !query && selectedCategory.value !== 'All'
-      ? components[0].components.data.filter((comp) =>
-          componentCategoriesOf(comp).includes(selectedCategory.value),
-        )
-      : components[0].components.data
-  if (!query) return byCategory
-  return byCategory.filter((comp) => comp.title.toLowerCase().includes(query))
-})
+const query = computed(() => searchQuery.value.trim().toLowerCase())
 
-// ---------------------------------------------------------------------------
-// Pagination for Layout Components
-// ---------------------------------------------------------------------------
-const COMPONENTS_PER_PAGE = 12
-const componentsPage = ref(1)
+/** A search looks at everything: people do not know in which category something is. */
+const filterItems = <T extends LibraryItem>(items: T[], tab: LibraryTab): T[] => {
+  if (query.value) {
+    return items.filter((item) =>
+      [item.title, translate(item.title), ...categoriesOf(item).map((name) => translate(name))]
+        .join(' ')
+        .toLowerCase()
+        .includes(query.value),
+    )
+  }
+  if (selectedTab.value !== tab) return []
+  const category = selectedCategories.value[tab]
+  return category === 'All' ? items : items.filter((item) => categoriesOf(item).includes(category))
+}
 
-const componentsTotalPages = computed(() =>
-  Math.max(1, Math.ceil(filteredComponents.value.length / COMPONENTS_PER_PAGE)),
+const filteredComponents = computed(() => filterItems(sections, 'Sections'))
+const filteredHelpers = computed(() => filterItems(availableHelpers.value, 'Text & buttons'))
+const filteredThemes = computed(() => filterItems(themes[0].themes.data, 'Themes'))
+const nothingFound = computed(
+  () =>
+    !filteredComponents.value.length &&
+    !filteredHelpers.value.length &&
+    !filteredThemes.value.length,
 )
 
-const pagedComponents = computed(() => {
-  const start = (componentsPage.value - 1) * COMPONENTS_PER_PAGE
-  return filteredComponents.value.slice(start, start + COMPONENTS_PER_PAGE)
+const showButtonStyle = computed(
+  () =>
+    !query.value && selectedTab.value === 'Text & buttons' && selectedCategory.value === 'Buttons',
+)
+
+// Every preview is a small page of its own, so the window starts with some of them.
+const SECTIONS_PER_STEP = 24
+const sectionsShown = ref(SECTIONS_PER_STEP)
+
+const results = ref<HTMLElement | null>(null)
+watch([selectedTab, selectedCategory, query], async () => {
+  sectionsShown.value = SECTIONS_PER_STEP
+  await nextTick()
+  if (results.value) results.value.scrollTop = 0
 })
 
-// Reset to first page whenever the filter or search changes.
-watch([selectedCategory, searchQuery], () => {
-  componentsPage.value = 1
-})
+const selectTab = (tab: LibraryTab) => {
+  selectedTab.value = tab
+  searchQuery.value = ''
+}
 
-const filteredHelpers = computed(() => {
-  const query = searchQuery.value.trim().toLowerCase()
-  const helpers = availableHelpers.value
-  const byCategory =
-    !query && selectedHelperCategory.value !== 'All'
-      ? helpers.filter((comp) => comp.category === selectedHelperCategory.value)
-      : helpers
-  if (!query) return byCategory
-  return byCategory.filter((comp) => comp.title.toLowerCase().includes(query))
-})
-
-const selectedThemeCategory = ref('All')
-
-const themeCategories = computed(() => {
-  const allCategories = themes[0].themes.data.map((comp) => comp.category)
-  return ['All', ...new Set(allCategories)]
-})
-
-const filteredThemes = computed(() => {
-  const query = searchQuery.value.trim().toLowerCase()
-  const byCategory =
-    !query && selectedThemeCategory.value !== 'All'
-      ? themes[0].themes.data.filter((comp) => comp.category === selectedThemeCategory.value)
-      : themes[0].themes.data
-  if (!query) return byCategory
-  return byCategory.filter((comp) => comp.title.toLowerCase().includes(query))
-})
+const selectCategory = (category: string) => {
+  selectedCategories.value[selectedTab.value] = category
+  searchQuery.value = ''
+}
 
 // Get modal close function
 const { closeAddComponentModal } = usePageBuilderModal()
@@ -327,295 +338,124 @@ const convertToComponentObject = function (comp: {
 }
 </script>
 
-<style scoped>
-/* Add any additional styling if needed */
-.category-button {
-  background-color: #f0f0f0;
-  border: 1px solid #ccc;
-  padding: 8px 16px;
-  margin: 4px;
-  cursor: pointer;
-  border-radius: 4px;
-}
-.category-button.active {
-  background-color: #007bff;
-  border-color: #007bff;
-}
-</style>
-
 <template>
-  <div>
-    <template v-if="isLoading">
-      <div class="pbx-min-h-[90vh] pbx-h-[90vh]">
-        <div class="pbx-flex pbx-items-center pbx-justify-center">
-          <div
-            class="pbx-inline-block pbx-h-8 pbx-w-8 pbx-animate-spin pbx-rounded-full pbx-border-4 pbx-border-solid pbx-border-current pbx-border-r-transparent pbx-align-[-0.125em] motion-reduce:pbx-animate-[spin_1.5s_linear_infinite]"
-          >
-            <span
-              class="!pbx-absolute !pbx-m-px !pbx-h-px !pbx-w-px !pbx-overflow-hidden !pbx-whitespace-nowrap !pbx-border-0 !pbx-p-0 !pbx-[clip:rect(0,0,0,0)]"
-              >{{ translate('Loading...') }}</span
-            >
-          </div>
-        </div>
+  <div v-if="isLoading" class="pbx-flex pbx-h-full pbx-items-center pbx-justify-center">
+    <div
+      class="pbx-inline-block pbx-h-8 pbx-w-8 pbx-animate-spin pbx-rounded-full pbx-border-4 pbx-border-solid pbx-border-current pbx-border-r-transparent pbx-align-[-0.125em] motion-reduce:pbx-animate-[spin_1.5s_linear_infinite]"
+    >
+      <span class="pbx-sr-only">{{ translate('Loading...') }}</span>
+    </div>
+  </div>
+  <div v-else class="pbx-addWindow">
+    <div class="pbx-addWindowTop">
+      <div class="pbx-addWindowTabs">
+        <button
+          v-for="tab in tabs"
+          :key="tab"
+          type="button"
+          class="pbx-addWindowTab"
+          :aria-pressed="!query && selectedTab === tab"
+          @click="selectTab(tab)"
+        >
+          {{ translate(tab) }}
+        </button>
       </div>
-    </template>
-    <div v-if="!isLoading">
-      <!-- Search input -->
-      <form @submit.prevent>
-        <div class="pbx-mysearchBarWithOptions">
-          <div class="pbx-relative pbx-w-full pbx-flex pbx-gap-2">
-            <label for="search-components" class="pbx-sr-only">{{ translate('Search...') }}</label>
-            <input
-              v-model="searchQuery"
-              type="search"
-              id="search-components"
-              class="pbx-myPrimarySearchInput pbx-w-full pbx-pl-10 pbx-border-0"
-              autocomplete="off"
-              :placeholder="translate('Search...')"
-            />
-            <div
-              class="pbx-flex pbx-absolute pbx-inset-y-0 pbx-left-0 pbx-items-center pbx-pl-3 pbx-pointer-events-none"
-            >
-              <span class="material-symbols-outlined"> search </span>
-            </div>
-          </div>
+      <form class="pbx-addWindowSearch" role="search" @submit.prevent>
+        <span class="material-symbols-outlined pbx-addWindowSearchIcon" aria-hidden="true"
+          >search</span
+        >
+        <input
+          id="search-components"
+          v-model="searchQuery"
+          type="search"
+          autocomplete="off"
+          :placeholder="translate('Search...')"
+          :aria-label="translate('Search...')"
+        />
+      </form>
+    </div>
 
-          <button type="submit" class="pbx-myPrimarySearchButton">
-            {{ translate('Search') }}
+    <div class="pbx-addWindowBody">
+      <nav class="pbx-addWindowNav" :aria-label="translate('Category')">
+        <button
+          v-for="category in categories"
+          :key="category"
+          type="button"
+          class="pbx-addWindowNavItem"
+          :aria-pressed="!query && selectedCategory === category"
+          @click="selectCategory(category)"
+        >
+          {{ translate(category) }}
+        </button>
+        <button
+          type="button"
+          class="pbx-addWindowNavItem pbx-addWindowPaste"
+          :title="translate('Paste from Word, Docs, or ChatGPT')"
+          @click="showFormattedTextModal = true"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">content_paste</span>
+          {{ translate('Paste your text') }}
+        </button>
+      </nav>
+
+      <div ref="results" class="pbx-addWindowResults">
+        <div v-if="filteredComponents.length" class="pbx-addWindowGrid">
+          <ModalPreviewCard
+            v-for="comp in filteredComponents.slice(0, sectionsShown)"
+            :key="comp.title"
+            :title="translate(comp.title)"
+            :hint="blockDescription(comp.title)"
+            @click="handleDropComponent(convertToComponentObject(comp))"
+          >
+            <ComponentThumbnail :htmlCode="comp.html_code" :containerHeight="130" fit="cover" />
+          </ModalPreviewCard>
+        </div>
+        <button
+          v-if="filteredComponents.length > sectionsShown"
+          type="button"
+          class="pbx-addWindowMore"
+          @click="sectionsShown += SECTIONS_PER_STEP"
+        >
+          {{ translate('Show more') }}
+        </button>
+
+        <div v-if="filteredHelpers.length" class="pbx-addWindowItems">
+          <button
+            v-for="helper in filteredHelpers"
+            :key="helper.title"
+            type="button"
+            class="pbx-addWindowItem"
+            @click="handleDropComponent(helper)"
+          >
+            <!-- eslint-disable-next-line vue/no-v-html -- our own icons -->
+            <span class="pbx-addWindowItemIcon" aria-hidden="true" v-html="helper.icon"></span>
+            {{ translate(helper.title) }}
           </button>
         </div>
-      </form>
+        <LinkStyleSettingsPanel
+          v-if="showButtonStyle"
+          v-model:button-style="helperButtonStyle"
+          v-model:open-in-new-tab="helperOpenInNewTab"
+          v-model:rounded-buttons="helperRoundedButtons"
+          :translate="translate"
+          title="Button links"
+          description="Link behavior on helper button components"
+        />
 
-      <div class="pbx-modalFilterBar">
-        <span class="pbx-modalFilterBarTitle">{{ translate('Browse') }}</span>
-        <div class="pbx-modalFilterBarRow">
-          <div class="pbx-modalFilterBarChips">
-            <ModalFilterChip
-              v-for="category in componentOrThemes"
-              :key="category"
-              icon="asterisk"
-              :label="translate(category)"
-              :hint="
-                category === 'Themes' ? translate('Full page themes') : translate('Building blocks')
-              "
-              :active="selectedThemeSelection === category"
-              @click="selectedThemeSelection = category"
-            />
-          </div>
-          <ModalFilterChip
-            icon="content_paste"
-            :label="translate('Paste your text')"
-            :hint="translate('Paste from Word, Docs, or ChatGPT')"
-            @click="showFormattedTextModal = true"
-          />
-        </div>
-      </div>
-
-      <div class="pbx-min-h-[96rem] pbx-mb-12">
-        <!-- theme is selected start -->
-        <template v-if="selectedThemeSelection === 'Themes'">
-          <div class="pbx-mb-8">
-            <div class="pbx-modalSectionTitleRow">
-              <h3 class="pbx-myQuaternaryHeader">{{ translate('Themes') }}</h3>
-            </div>
-            <div class="pbx-modalFilterBar">
-              <span class="pbx-modalFilterBarTitle">{{ translate('Category') }}</span>
-              <div class="pbx-modalFilterBarChips">
-                <ModalFilterChip
-                  v-for="category in themeCategories"
-                  :key="category"
-                  slider-icon
-                  :label="translate(category)"
-                  :active="selectedThemeCategory === category"
-                  @click="selectedThemeCategory = category"
-                />
-              </div>
-            </div>
-
-            <div>
-              <div
-                v-if="filteredThemes.length"
-                class="pbx-grid pbx-grid-cols-1 sm:pbx-grid-cols-2 md:pbx-grid-cols-3 pbx-gap-4"
-              >
-                <ModalPreviewCard
-                  v-for="theme in filteredThemes"
-                  :key="theme.title"
-                  :title="translate(theme.title)"
-                  @click="handleDropTheme(theme.html_code)"
-                >
-                  <ComponentThumbnail :htmlCode="theme.html_code" :maxHeight="480" fit="contain" />
-                </ModalPreviewCard>
-              </div>
-              <p
-                v-if="!filteredThemes.length"
-                class="pbx-myPrimaryParagraph pbx-text-sm pbx-text-gray-400"
-              >
-                {{ translate('No themes found.') }}
-              </p>
-            </div>
-          </div>
-        </template>
-        <!-- theme is selected end -->
-
-        <template v-if="selectedThemeSelection === 'Components'">
-          <!-- Helper Components Section -->
-          <div v-if="filteredHelpers.length || !searchQuery.trim()" class="pbx-mb-8">
-            <div class="pbx-modalSectionTitleRow">
-              <h3 class="pbx-myQuaternaryHeader">{{ translate('Helper Components') }}</h3>
-            </div>
-
-            <!-- Helper category filter -->
-            <div class="pbx-modalFilterBar">
-              <span class="pbx-modalFilterBarTitle">{{ translate('Category') }}</span>
-              <div class="pbx-modalFilterBarChips">
-                <ModalFilterChip
-                  v-for="category in helperCategories"
-                  :key="category"
-                  slider-icon
-                  :label="translate(category)"
-                  :active="selectedHelperCategory === category"
-                  @click="selectedHelperCategory = category"
-                />
-              </div>
-            </div>
-            <div class="pbx-grid pbx-gap-3 lg:pbx-grid-cols-[minmax(0,1fr)_22rem]">
-              <div
-                class="pbx-min-h-[10rem] pbx-max-h-[30rem] pbx-overflow-y-auto pbx-border pbx-border-gray-200 pbx-rounded-2xl pbx-p-4"
-              >
-                <div
-                  v-if="filteredHelpers.length"
-                  class="pbx-px-2 pbx-grid pbx-grid-cols-1 sm:pbx-grid-cols-2 lg:pbx-grid-cols-3 pbx-gap-3"
-                >
-                  <ModalLibraryCard
-                    v-for="helper in filteredHelpers"
-                    :key="helper.title"
-                    :label="translate(helper.title)"
-                    :hint="translate(helper.category)"
-                    @click="handleDropComponent(helper)"
-                  />
-                </div>
-                <p v-else class="pbx-myPrimaryParagraph pbx-text-sm pbx-text-gray-400 pbx-px-2">
-                  {{ translate('No components found.') }}
-                </p>
-              </div>
-              <div class="pbx-sticky pbx-top-0 pbx-self-start pbx-h-full pbx-overflow-y-auto">
-                <LinkStyleSettingsPanel
-                  v-if="showButtonsHelperStyleControls"
-                  v-model:button-style="helperButtonStyle"
-                  v-model:open-in-new-tab="helperOpenInNewTab"
-                  v-model:rounded-buttons="helperRoundedButtons"
-                  :translate="translate"
-                  title="Button links"
-                  description="Link behavior on helper button components"
-                />
-                <div
-                  v-else
-                  class="pbx-productSettingsSection pbx-h-full pbx-flex pbx-items-center pbx-justify-center"
-                >
-                  <p class="pbx-m-0 pbx-text-xs pbx-text-gray-500">
-                    {{ translate('No additional settings for this category') }}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Regular Components Section -->
-          <div
-            v-if="filteredComponents.length || !filteredHelpers.length || !searchQuery.trim()"
-            class="pbx-px-2"
+        <div v-if="filteredThemes.length" class="pbx-addWindowGrid">
+          <ModalPreviewCard
+            v-for="theme in filteredThemes"
+            :key="theme.title"
+            :title="translate(theme.title)"
+            @click="handleDropTheme(theme.html_code)"
           >
-            <div class="pbx-modalSectionTitleRow">
-              <h3 class="pbx-myQuaternaryHeader">{{ translate('Layout Components') }}</h3>
-            </div>
-            <div class="pbx-modalFilterBar">
-              <span class="pbx-modalFilterBarTitle">{{ translate('Category') }}</span>
-              <div class="pbx-modalFilterBarChips">
-                <ModalFilterChip
-                  v-for="category in categories"
-                  :key="category"
-                  slider-icon
-                  :label="translate(category)"
-                  :active="selectedCategory === category"
-                  @click="selectedCategory = category"
-                />
-              </div>
-            </div>
+            <ComponentThumbnail :htmlCode="theme.html_code" :containerHeight="260" fit="cover" />
+          </ModalPreviewCard>
+        </div>
 
-            <div>
-              <div
-                v-if="pagedComponents.length"
-                class="pbx-grid pbx-grid-cols-1 sm:pbx-grid-cols-2 md:pbx-grid-cols-3 pbx-gap-4"
-              >
-                <ModalPreviewCard
-                  v-for="comp in pagedComponents"
-                  :key="comp.title"
-                  :title="translate(comp.title)"
-                  :description="blockDescription(comp.title)"
-                  @click="handleDropComponent(convertToComponentObject(comp))"
-                >
-                  <ComponentThumbnail :htmlCode="comp.html_code" :maxHeight="360" fit="contain" />
-                </ModalPreviewCard>
-              </div>
-              <p
-                v-if="!filteredComponents.length"
-                class="pbx-myPrimaryParagraph pbx-text-sm pbx-text-gray-400"
-              >
-                {{ translate('No components found.') }}
-              </p>
-
-              <!-- Pagination controls -->
-              <div
-                v-if="componentsTotalPages > 1"
-                class="pbx-flex lg:pbx-justify-between pbx-justify-end pbx-items-center pbx-gap-2 pbx-py-2 pbx-px-2 pbx-mb-3 pbx-rounded-full pbx-border-solid pbx-border pbx-border-gray-200 pbx-shadow-sm pbx-mt-6"
-              >
-                <button
-                  type="button"
-                  class="pbx-text-xs pbx-h-10 pbx-px-2 pbx-cursor-pointer pbx-rounded-full pbx-flex pbx-items-center pbx-border-none pbx-justify-center pbx-bg-gray-50 pbx-aspect-square hover:pbx-bg-myPrimaryLinkColor hover:pbx-text-white focus-visible:pbx-outline-none focus-visible:pbx-ring-2 focus-visible:pbx-ring-myPrimaryLinkColor/30 pbx-text-black"
-                  :disabled="componentsPage === 1"
-                  :class="componentsPage === 1 ? 'pbx-opacity-40 pbx-cursor-not-allowed' : ''"
-                  @click="componentsPage--"
-                >
-                  {{ translate('Previous') }}
-                </button>
-
-                <div class="pbx-flex pbx-items-center pbx-gap-1">
-                  <button
-                    v-for="page in componentsTotalPages"
-                    :key="page"
-                    type="button"
-                    class="pbx-h-10 pbx-w-10 pbx-text-xs pbx-cursor-pointer pbx-rounded-full pbx-flex pbx-items-center pbx-border-none pbx-justify-center pbx-bg-gray-50 pbx-aspect-square hover:pbx-bg-myPrimaryLinkColor hover:pbx-text-white focus-visible:pbx-outline-none focus-visible:pbx-ring-2 focus-visible:pbx-ring-myPrimaryLinkColor/30 pbx-text-black"
-                    :class="
-                      page === componentsPage
-                        ? 'pbx-editChromeActive hover:pbx-bg-myPrimaryLinkColor hover:pbx-text-white'
-                        : 'hover:pbx-bg-myPrimaryLinkColor hover:pbx-text-white'
-                    "
-                    @click="componentsPage = page"
-                  >
-                    {{ page }}
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  class="pbx-text-xs pbx-h-10 pbx-px-2 pbx-cursor-pointer pbx-rounded-full pbx-flex pbx-items-center pbx-border-none pbx-justify-center pbx-bg-gray-50 pbx-aspect-square hover:pbx-bg-myPrimaryLinkColor hover:pbx-text-white focus-visible:pbx-outline-none focus-visible:pbx-ring-2 focus-visible:pbx-ring-myPrimaryLinkColor/30 pbx-text-black"
-                  :disabled="componentsPage === componentsTotalPages"
-                  :class="
-                    componentsPage === componentsTotalPages
-                      ? 'pbx-opacity-40 pbx-cursor-not-allowed'
-                      : ''
-                  "
-                  @click="componentsPage++"
-                >
-                  {{ translate('Next') }}
-                </button>
-              </div>
-            </div>
-          </div>
-        </template>
-      </div>
-      <div>
-        <button class="pbx-sr-only">Focusable fallback</button>
+        <p v-if="nothingFound" class="pbx-myPrimaryParagraph pbx-text-sm pbx-text-gray-500">
+          {{ translate('No components found.') }}
+        </p>
       </div>
     </div>
   </div>

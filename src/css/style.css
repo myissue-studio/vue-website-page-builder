@@ -264,8 +264,12 @@
    * the page, and a button in a dark colour does not disappear.
    */
   #pagebuilder.pbx-text-white .pbx-product-card:not([class*='pbx-bg-white']) .pbx-product-card-body,
-  #pagebuilder.pbx-text-white .pbx-product-card:not([class*='pbx-bg-white']) .pbx-product-card-title,
-  #pagebuilder.pbx-text-white .pbx-product-card:not([class*='pbx-bg-white']) .pbx-product-card-price {
+  #pagebuilder.pbx-text-white
+    .pbx-product-card:not([class*='pbx-bg-white'])
+    .pbx-product-card-title,
+  #pagebuilder.pbx-text-white
+    .pbx-product-card:not([class*='pbx-bg-white'])
+    .pbx-product-card-price {
     color: inherit;
   }
 
@@ -307,7 +311,10 @@
     line-height: inherit;
   }
 
-  #pagebuilder [data-pbx-product-grid] > .pbx-product-card:only-child .pbx-product-card-description {
+  #pagebuilder
+    [data-pbx-product-grid]
+    > .pbx-product-card:only-child
+    .pbx-product-card-description {
     font-size: 1rem;
     line-height: 1.6;
   }
@@ -1327,6 +1334,108 @@
 
   .pbx-modalPreviewCardDesc {
     @apply pbx-myPrimaryParagraph pbx-px-1 pbx-pb-1 pbx-text-xs pbx-font-normal pbx-text-gray-500 pbx-line-clamp-2;
+  }
+
+  /*
+    |--------------------------------------------------------------------------
+    | The window to add something to the page
+    |--------------------------------------------------------------------------
+    */
+  .pbx-addWindow {
+    @apply pbx-flex pbx-h-full pbx-min-h-0 pbx-flex-col pbx-gap-3 md:pbx-gap-5;
+  }
+
+  .pbx-addWindowTop {
+    @apply pbx-flex pbx-shrink-0 pbx-flex-col pbx-gap-3 md:pbx-flex-row md:pbx-items-center md:pbx-justify-between;
+  }
+
+  .pbx-addWindowTabs {
+    @apply pbx-flex pbx-rounded-full pbx-bg-gray-100 pbx-p-1;
+  }
+
+  .pbx-addWindowTab {
+    @apply pbx-flex-1 pbx-cursor-pointer pbx-whitespace-nowrap pbx-rounded-full pbx-border-none pbx-bg-transparent pbx-px-4 pbx-py-2 pbx-text-sm pbx-font-medium pbx-text-gray-600 hover:pbx-text-black;
+  }
+
+  .pbx-addWindowTab[aria-pressed='true'] {
+    @apply pbx-bg-white pbx-text-black pbx-shadow-sm;
+  }
+
+  .pbx-addWindowSearch {
+    @apply pbx-relative pbx-m-0 md:pbx-w-72;
+  }
+
+  .pbx-addWindowSearch input {
+    @apply pbx-m-0 pbx-box-border pbx-h-11 pbx-w-full pbx-rounded-full pbx-border pbx-border-solid pbx-border-gray-200 pbx-bg-white pbx-pl-11 pbx-pr-4 pbx-font-sans pbx-text-base pbx-text-black pbx-outline-none focus:pbx-border-gray-400 focus:pbx-ring-0 md:pbx-text-sm;
+  }
+
+  .pbx-addWindowSearchIcon {
+    @apply pbx-pointer-events-none pbx-absolute pbx-left-4 pbx-top-1/2 -pbx-translate-y-1/2 pbx-text-[20px] pbx-text-gray-500;
+  }
+
+  .pbx-addWindowBody {
+    @apply pbx-flex pbx-min-h-0 pbx-flex-1 pbx-flex-col pbx-gap-3 md:pbx-flex-row md:pbx-gap-6;
+  }
+
+  /* A list on the left. On a phone one row that moves sideways. */
+  .pbx-addWindowNav {
+    @apply pbx-flex pbx-shrink-0 pbx-gap-1 pbx-overflow-x-auto md:pbx-w-44 md:pbx-flex-col md:pbx-gap-0.5 md:pbx-overflow-y-auto md:pbx-overflow-x-hidden;
+  }
+
+  .pbx-addWindowNavItem {
+    @apply pbx-flex pbx-shrink-0 pbx-cursor-pointer pbx-items-center pbx-gap-2 pbx-whitespace-nowrap pbx-rounded-lg pbx-border-none pbx-bg-transparent pbx-px-3 pbx-py-2 pbx-text-left pbx-text-sm pbx-font-normal pbx-text-gray-700 hover:pbx-bg-gray-100;
+  }
+
+  .pbx-addWindowNavItem[aria-pressed='true'] {
+    @apply pbx-bg-gray-100 pbx-font-medium pbx-text-black;
+  }
+
+  .pbx-addWindowNavItem .material-symbols-outlined {
+    @apply pbx-text-[18px];
+  }
+
+  .pbx-addWindowPaste {
+    @apply md:pbx-mt-3;
+  }
+
+  .pbx-addWindowResults {
+    @apply pbx-min-h-0 pbx-min-w-0 pbx-flex-1 pbx-overflow-y-auto pbx-pb-4 pbx-pr-1;
+  }
+
+  .pbx-addWindowGrid {
+    @apply pbx-mb-6 pbx-grid pbx-grid-cols-2 pbx-gap-3 lg:pbx-grid-cols-3;
+  }
+
+  .pbx-addWindowGrid .pbx-modalPreviewCard {
+    @apply pbx-rounded-xl pbx-p-1.5;
+  }
+
+  .pbx-addWindowGrid .pbx-modalPreviewCardMedia {
+    @apply pbx-rounded-lg;
+  }
+
+  .pbx-addWindowGrid .pbx-modalPreviewCardTitle {
+    @apply pbx-my-0 pbx-truncate pbx-px-1.5 pbx-py-2 pbx-text-sm pbx-font-medium;
+  }
+
+  .pbx-addWindowMore {
+    @apply pbx-mx-auto pbx-mb-6 pbx-block pbx-cursor-pointer pbx-rounded-full pbx-border pbx-border-solid pbx-border-gray-200 pbx-bg-white pbx-px-5 pbx-py-2.5 pbx-text-sm pbx-font-medium pbx-text-black hover:pbx-bg-gray-50;
+  }
+
+  .pbx-addWindowItems {
+    @apply pbx-mb-6 pbx-grid pbx-grid-cols-1 pbx-gap-2 sm:pbx-grid-cols-2 lg:pbx-grid-cols-3;
+  }
+
+  .pbx-addWindowItem {
+    @apply pbx-flex pbx-cursor-pointer pbx-items-center pbx-gap-3 pbx-rounded-lg pbx-border pbx-border-solid pbx-border-gray-200 pbx-bg-white pbx-px-3 pbx-py-2.5 pbx-text-left pbx-text-sm pbx-font-medium pbx-text-black hover:pbx-border-gray-400 hover:pbx-bg-gray-50;
+  }
+
+  .pbx-addWindowItemIcon {
+    @apply pbx-flex pbx-shrink-0 pbx-text-gray-500;
+  }
+
+  .pbx-addWindowItemIcon .material-symbols-outlined {
+    @apply pbx-text-[20px];
   }
 
   /*
