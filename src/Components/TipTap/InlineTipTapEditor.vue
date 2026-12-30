@@ -367,8 +367,7 @@ const startEditor = async function () {
     text: originalHTML.value,
   })
 
-  let tiptapEditor: TiptapCoreEditor
-  tiptapEditor = new Editor({
+  const tiptapEditor: TiptapCoreEditor = new Editor({
     element: target,
     content: originalHTML.value,
     extensions: [
