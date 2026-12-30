@@ -5,14 +5,14 @@ import ProductPickerPanel from '../../Components/PageBuilder/ProductPicker/Produ
 import { setBuilderInstance } from '../../composables/usePageBuilder'
 import type { PageBuilderProduct } from '../../types'
 
-async function mountProductPicker(products: PageBuilderProduct[]) {
+async function mountProductPicker(products: PageBuilderProduct[], showSampleCatalogBanner = false) {
   const container = document.createElement('div')
   document.body.appendChild(container)
 
   const app = createApp(
     defineComponent({
       render() {
-        return h(ProductPickerPanel, { products })
+        return h(ProductPickerPanel, { products, showSampleCatalogBanner })
       },
     }),
   )
@@ -104,6 +104,56 @@ describe('ProductPickerPanel regressions', () => {
     expect(mounted.container.textContent || '').toContain('Link is required')
 
     expect(mounted.container.textContent || '').toContain('Hide product links')
+
+    mounted.unmount()
+  })
+
+  it('asks for an own title and picture when a sample product is chosen, but not for a real one', async () => {
+    const products: PageBuilderProduct[] = [
+      {
+        id: 'sample-product-01',
+        title: 'Sample Product 01',
+        image: 'https://example.com/sample.jpg',
+      },
+    ]
+
+    for (const isSample of [true, false]) {
+      const mounted = await mountProductPicker(products, isSample)
+      const card = mounted.container.querySelector('button.pbx-group[aria-pressed]')
+      ;(card as HTMLButtonElement).click()
+      await nextTick()
+
+      const title = mounted.container.querySelector('#pbx-selected-product-0-title')
+      expect((title as HTMLInputElement).value).toBe(isSample ? '' : 'Sample Product 01')
+      expect(mounted.container.querySelector('#pbx-selected-product-0-image') !== null).toBe(
+        isSample,
+      )
+
+      mounted.unmount()
+    }
+  })
+
+  it('gives an image of a custom media library to the product, not to the page', async () => {
+    const service = { insertProducts: vi.fn() } as {
+      insertProducts: unknown
+      onImageChosen?: ((image: { src: string }) => void) | null
+    }
+    setBuilderInstance(service as never)
+    const mounted = await mountProductPicker(
+      [{ id: 'sample-product-01', title: 'Sample', image: 'https://example.com/sample.jpg' }],
+      true,
+    )
+    ;(
+      mounted.container.querySelector('button.pbx-group[aria-pressed]') as HTMLButtonElement
+    ).click()
+    await nextTick()
+    ;(mounted.container.querySelector('#pbx-selected-product-0-image') as HTMLButtonElement).click()
+    service.onImageChosen?.({ src: 'https://example.com/own.jpg' })
+    await nextTick()
+
+    expect(mounted.container.querySelector('#pbx-selected-product-0-image')).toBeNull()
+    expect(mounted.container.innerHTML).toContain('https://example.com/own.jpg')
+    expect(service.onImageChosen).toBeNull()
 
     mounted.unmount()
   })

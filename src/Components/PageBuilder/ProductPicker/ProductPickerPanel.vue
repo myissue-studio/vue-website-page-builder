@@ -138,10 +138,17 @@ function isLinkMissing(product: PageBuilderProduct): boolean {
   return !hasTextValue(product.url)
 }
 
+/** A sample is only a start: its photo is of somebody else's product, so it never goes on a real page. */
+function isImageMissing(product: PageBuilderProduct): boolean {
+  if (!props.showSampleCatalogBanner || hideImage.value) return false
+  return props.products.some((sample) => sample.id === product.id && sample.image === product.image)
+}
+
 const canInsertSelectedProducts = computed(() => {
   if (!selectedProducts.value.length) return false
 
   return selectedProducts.value.every((product) => {
+    if (isImageMissing(product)) return false
     if (isTitleMissing(product)) return false
     if (isLinkMissing(product)) return false
     if (isPriceMissing(product)) return false
@@ -157,15 +164,17 @@ const canFillRequiredFields = computed(() => selectedProducts.value.some(isButto
 async function showFirstMissingField(): Promise<void> {
   await nextTick()
   for (const [index, product] of selectedProducts.value.entries()) {
-    const field = isTitleMissing(product)
-      ? 'title'
-      : isLinkMissing(product)
-        ? 'url'
-        : isPriceMissing(product)
-          ? 'new-price'
-          : isButtonTextMissing(product)
-            ? 'button-text'
-            : null
+    const field = isImageMissing(product)
+      ? 'image'
+      : isTitleMissing(product)
+        ? 'title'
+        : isLinkMissing(product)
+          ? 'url'
+          : isPriceMissing(product)
+            ? 'new-price'
+            : isButtonTextMissing(product)
+              ? 'button-text'
+              : null
     if (!field) continue
 
     const input = document.getElementById(`pbx-selected-product-${index}-${field}`)
@@ -224,6 +233,8 @@ function toggleProduct(product: PageBuilderProduct) {
       clonedProduct.image = overrideImage
     }
     clonedProduct.__pbxSelectionKey = key
+    // "Sample Product 01" must not end up on a real page.
+    if (props.showSampleCatalogBanner) clonedProduct.title = ''
     next.set(key, clonedProduct)
     selectedOrder.value = [...selectedOrder.value, clonedProduct]
   }
@@ -246,6 +257,7 @@ function getDisplayImage(product: PageBuilderProduct): string | undefined {
 function openProductImagePicker(product: PageBuilderProduct): void {
   mediaSelectionProductKey.value = productKey(product)
   showMediaLibraryModal.value = true
+  pageBuilderService.onImageChosen = applyProductImageFromMedia
 
   titleMedia.value = translate('Media Library')
   descriptionMedia.value = null
@@ -257,10 +269,11 @@ function openProductImagePicker(product: PageBuilderProduct): void {
 function closeProductImagePicker(): void {
   showMediaLibraryModal.value = false
   mediaSelectionProductKey.value = null
+  pageBuilderService.onImageChosen = null
   closeMediaLibraryModal()
 }
 
-function applyProductImageFromMedia(payload: { src?: string } | string): void {
+function applyProductImageFromMedia(payload: { src?: string | null } | string): void {
   const key = mediaSelectionProductKey.value
   const nextImage = typeof payload === 'string' ? payload : payload?.src
   if (!key || !nextImage) return
@@ -371,6 +384,7 @@ function sanitizeProductForInsert(product: SelectedProductDraft): PageBuilderPro
 }
 
 onBeforeUnmount(() => {
+  pageBuilderService.onImageChosen = null
   if (movedKeyTimer) {
     clearTimeout(movedKeyTimer)
   }
@@ -614,7 +628,7 @@ async function insertSelectedProducts() {
                       <p class="pbx-modalSidebarStatHint">
                         {{
                           layout !== 'grid-1' && mobileColumns === 2
-                            ? translate('Two products per row')
+                            ? `${translate('Mobile')}: ${translate('Two products per row')}`
                             : translate(activeLayout.hintKey)
                         }}
                       </p>
@@ -767,6 +781,19 @@ async function insertSelectedProducts() {
                     </button>
                   </div>
                 </div>
+
+                <button
+                  v-if="isImageMissing(product)"
+                  :id="`pbx-selected-product-${index}-image`"
+                  type="button"
+                  class="pbx-myPrimaryInputError pbx-flex pbx-items-center pbx-gap-1 pbx-mt-2 pbx-mb-0 pbx-p-0 pbx-border-0 pbx-bg-transparent pbx-cursor-pointer pbx-underline"
+                  @click.stop="openProductImagePicker(product)"
+                >
+                  <span class="material-symbols-outlined pbx-text-[16px]" aria-hidden="true"
+                    >add_photo_alternate</span
+                  >
+                  {{ translate('Choose your own picture') }}
+                </button>
 
                 <div
                   :class="{
