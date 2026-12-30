@@ -51,7 +51,7 @@ watch(
           }}</span>
         </span>
       </template>
-      <template #option="{ option, selected }">
+      <template #option="{ option }">
         <div class="pbx-flex pbx-w-full pbx-min-w-0 pbx-items-center">
           <div v-if="option.value === 'none'" class="pbx-shrink-0">
             <div class="pbx-myPrimaryColorPreview pbx-border-none">

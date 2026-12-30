@@ -17,6 +17,7 @@ import { useToast } from '../../../composables/useToast'
 import ProductSectionSettingsFields from '../EditorMenu/Editables/ProductSectionSettingsFields.vue'
 import MediaLibraryModal from '../../Modals/MediaLibraryModal.vue'
 import ShoppingIcon from '../../Icons/ShoppingIcon.vue'
+import { scrollToMiddle } from '../../../utils/scroll-into-view'
 import {
   PRODUCT_CARD_DESIGN_OPTIONS,
   PRODUCT_CARD_STYLE_OPTIONS,
@@ -168,8 +169,10 @@ async function showFirstMissingField(): Promise<void> {
     if (!field) continue
 
     const input = document.getElementById(`pbx-selected-product-${index}-${field}`)
-    input?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
-    input?.focus({ preventScroll: true })
+    if (input) {
+      scrollToMiddle(input)
+      input.focus({ preventScroll: true })
+    }
     return
   }
 }
