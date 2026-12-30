@@ -161,6 +161,8 @@ Default heading/content helper wrappers that previously used `pbx-py-4 pbx-px-4`
 
 In the right properties panel, style accordions now stay mounted while switching between editable elements, so expanded sections remain open instead of collapsing on each selection change.
 
+In the Slider Settings panel, use the pencil button labeled **Open slider settings** to edit autoplay, slides, and timing.
+
 ## Button Style Controls In Modals
 
 The builder now uses a wider **Product section settings** modal so product layout and link controls have more room.

@@ -69,11 +69,28 @@ const slider = computed(() => {
         </div>
       </template>
       <HtmlActionButton
-        icon="view_carousel"
         :label="translate('Open slider settings')"
         :hint="translate('Autoplay, slides & timing')"
         @click="$emit('open')"
-      />
+      >
+        <template #icon>
+          <svg
+            aria-hidden="true"
+            fill="currentColor"
+            height="22"
+            viewBox="0 0 22 22"
+            width="22"
+            xmlns="http://www.w3.org/2000/svg"
+            style="display: block"
+          >
+            <path
+              clip-rule="evenodd"
+              d="M20.5 6.5L7 20H2v-5L15.5 1.5l5 5zm-7.823.651L4 15.828V18h2.172l8.677-8.677-2.172-2.172zm3.586.758L17.672 6.5 15.5 4.328l-1.409 1.41 2.172 2.17z"
+              fill-rule="evenodd"
+            />
+          </svg>
+        </template>
+      </HtmlActionButton>
     </template>
   </EditorAccordion>
 </template>
