@@ -84,7 +84,7 @@ Most page builders are tied to one CMS, one storefront, or one cloud platform. T
 
 Add product catalog blocks to any page — without WooCommerce shortcodes or rigid storefront widgets.
 
-**No integration required to start:** the **Products** button ships with a built-in **sample catalog** (placeholder items for layout and design) unless you set `:enableDefaultProducts="false"`. Editors can insert product grids immediately and refine copy on the canvas.
+**No integration required to start:** the **Products** button ships with a built-in **sample catalog** (placeholder items for layout and design) unless you set `:enableDefaultProducts="false"`. A sample only gives the layout: editors write their own title, price and link and choose their own picture before it goes on the page.
 
 For production, pass `:DisplayProducts` with your own picker — pagination, categories, API search, Shopify/WooCommerce feeds, and inventory all live in **your** component. It replaces the sample catalog inside the same modal.
 

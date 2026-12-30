@@ -4933,11 +4933,22 @@ export class PageBuilderService {
   }
 
   /**
+   * Set while a window of the builder itself, such as the products window, asks for an image.
+   * The image then goes there, and not to the element that is selected on the page.
+   */
+  public onImageChosen: ((image: ImageObject) => void) | null = null
+
+  /**
    * Applies a selected image to the current element.
    * @param {ImageObject} image - The image object to apply.
    * @returns {Promise<void>}
    */
   public async applySelectedImage(image: ImageObject): Promise<void> {
+    if (this.onImageChosen) {
+      this.onImageChosen(image)
+      return
+    }
+
     this.pageBuilderStateStore.setApplyImageToSelection(image)
 
     if (!this.getElement.value) return
