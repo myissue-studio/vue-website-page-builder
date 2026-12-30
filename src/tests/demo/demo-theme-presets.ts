@@ -31,7 +31,7 @@ export const DEMO_THEME_PACKS: DemoThemePack[] = [
     themeTitle: DEMO_PAGE_THEME_TITLE,
     brandColor: '#000000',
     buttonColor: '#000000',
-    buttonTextColor: '#252525',
+    buttonTextColor: '#ffffff',
     fontKey: 'jost',
     themeColorPresets: {
       enabled: true,
