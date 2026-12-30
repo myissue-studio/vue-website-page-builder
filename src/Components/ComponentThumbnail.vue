@@ -11,7 +11,8 @@ const props = withDefaults(
     /** Maximum visual height in px for the preview box. With fit="contain", tall
      *  content is scaled down so the full component stays visible within this height. */
     maxHeight?: number
-    /** 'cover': fill container width, clip vertically.
+    /** 'cover': a box of containerHeight, with all of the content in it.
+     *  Content that is shorter than the box sits in the middle.
      *  'contain' (default): scale to fit width; shrink further if needed so the
      *  full component height is visible within maxHeight (no bottom clipping). */
     fit?: 'cover' | 'contain'
@@ -37,7 +38,12 @@ const measuredContentHeight = ref<number | null>(null)
 
 // For contain: shrink scale when height would exceed maxHeight so nothing is clipped.
 const effectiveScale = computed(() => {
-  if (props.fit === 'cover') return widthScale.value
+  if (props.fit === 'cover') {
+    if (!measuredContentHeight.value) return widthScale.value
+    // All of it shows. Only a very tall one, such as a whole page, would become too small to see.
+    const wholeScale = props.containerHeight / measuredContentHeight.value
+    return Math.min(widthScale.value, Math.max(wholeScale, widthScale.value * 0.25))
+  }
   if (measuredContentHeight.value === null || measuredContentHeight.value <= 0) {
     return widthScale.value
   }
@@ -47,9 +53,16 @@ const effectiveScale = computed(() => {
 })
 
 const iframeOffsetX = computed(() => {
-  if (props.fit === 'cover') return 0
   const scaledWidth = props.renderWidth * effectiveScale.value
   return Math.max(0, (containerWidth.value - scaledWidth) / 2)
+})
+
+const iframeOffsetY = computed(() => {
+  if (props.fit !== 'cover' || measuredContentHeight.value === null) return 0
+  return Math.max(
+    0,
+    (props.containerHeight - measuredContentHeight.value * effectiveScale.value) / 2,
+  )
 })
 
 // Placeholder / minimum height while the iframe is still measuring content.
@@ -65,11 +78,10 @@ const showLoader = computed(() => isVisible.value && !isReady.value)
 
 // During the measurement phase use a tall initial iframe so the content
 // renders fully before we read scrollHeight.
-const iframeHeight = computed(() =>
-  props.fit === 'contain' && measuredContentHeight.value === null
-    ? 8192
-    : Math.max(measuredContentHeight.value ?? 0, 1),
-)
+const iframeHeight = computed(() => {
+  if (measuredContentHeight.value === null) return props.fit === 'contain' ? 8192 : 800
+  return Math.max(measuredContentHeight.value, 1)
+})
 
 const isVisible = ref(false)
 const isReady = ref(false)
@@ -155,19 +167,15 @@ let resizeObs: ResizeObserver | null = null
 
 function onIframeLoad(event: Event) {
   const iframe = event.target as HTMLIFrameElement
-  if (props.fit === 'contain') {
-    const runMeasure = () => {
-      measureIframeContent(iframe)
-      attachImageLoadRemeasure(iframe)
-    }
-    const fontsReady = iframe.contentDocument?.fonts?.ready
-    if (fontsReady) {
-      fontsReady.then(runMeasure)
-    } else {
-      requestAnimationFrame(() => requestAnimationFrame(runMeasure))
-    }
+  const runMeasure = () => {
+    measureIframeContent(iframe)
+    attachImageLoadRemeasure(iframe)
+  }
+  const fontsReady = iframe.contentDocument?.fonts?.ready
+  if (fontsReady) {
+    fontsReady.then(runMeasure)
   } else {
-    isReady.value = true
+    requestAnimationFrame(() => requestAnimationFrame(runMeasure))
   }
 }
 
@@ -217,10 +225,11 @@ onUnmounted(() => {
 <template>
   <div
     ref="wrapper"
-    class="pbx-relative pbx-overflow-hidden pbx-w-full pbx-min-h-[12rem]"
+    class="pbx-relative pbx-overflow-hidden pbx-w-full"
+    :class="{ 'pbx-min-h-[12rem]': fit === 'contain' }"
     :style="{
       height: `${displayHeight}px`,
-      minHeight: showLoader ? `${LOADING_MIN_HEIGHT}px` : undefined,
+      minHeight: showLoader && fit === 'contain' ? `${LOADING_MIN_HEIGHT}px` : undefined,
     }"
   >
     <iframe
@@ -231,7 +240,7 @@ onUnmounted(() => {
       loading="lazy"
       title=""
       aria-hidden="true"
-      class="pbx-absolute pbx-top-0 pbx-border-0 pbx-pointer-events-none pbx-transition-opacity pbx-duration-300 pbx-ease-out"
+      class="pbx-absolute pbx-border-0 pbx-pointer-events-none pbx-transition-opacity pbx-duration-300 pbx-ease-out"
       :class="isReady ? 'pbx-opacity-100' : 'pbx-opacity-0'"
       :style="{
         width: `${renderWidth}px`,
@@ -239,6 +248,7 @@ onUnmounted(() => {
         transform: `scale(${effectiveScale})`,
         transformOrigin: 'top left',
         left: `${iframeOffsetX}px`,
+        top: `${iframeOffsetY}px`,
         overflow: 'hidden',
       }"
       @load="onIframeLoad"
@@ -252,7 +262,7 @@ onUnmounted(() => {
       <div
         v-if="showLoader"
         class="pbx-absolute pbx-inset-0 pbx-z-10 pbx-flex pbx-items-center pbx-justify-center pbx-bg-gray-50"
-        :style="{ minHeight: `${LOADING_MIN_HEIGHT}px` }"
+        :style="{ minHeight: fit === 'contain' ? `${LOADING_MIN_HEIGHT}px` : undefined }"
       >
         <ElementLoader />
       </div>

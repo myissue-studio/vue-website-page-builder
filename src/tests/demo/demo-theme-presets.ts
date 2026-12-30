@@ -30,8 +30,8 @@ export const DEMO_THEME_PACKS: DemoThemePack[] = [
     hint: 'mybuilder.dev demo',
     themeTitle: DEMO_PAGE_THEME_TITLE,
     brandColor: '#000000',
-    buttonColor: '#004642',
-    buttonTextColor: '#29eaa5',
+    buttonColor: '#000000',
+    buttonTextColor: '#ffffff',
     fontKey: 'jost',
     themeColorPresets: {
       enabled: true,

@@ -36,21 +36,15 @@ const firstButtonBuilder = function () {
     maxWidth="6xl"
     :showModalBuilder="show"
     @closeMainModalBuilder="firstButtonBuilder"
-    minHeight=""
-    maxHeight=""
+    :fillHeight="!CustomBuilderComponents"
   >
+    <!-- Only show custom search component if provided -->
     <div
-      class="pbx-w-full pbx-inset-x-0 pbx-bg-white pbx-overflow-x-auto lg:pbx-pt-2 pbx-pt-2 pbx-px-2"
+      v-if="CustomBuilderComponents"
+      class="pbx-w-full pbx-inset-x-0 pbx-bg-white pbx-overflow-x-auto pbx-pt-2 pbx-px-2"
     >
-      <div>
-        <!-- Only show custom search component if provided -->
-        <div v-if="CustomBuilderComponents">
-          <component :is="CustomBuilderComponents" />
-        </div>
-        <div v-else>
-          <DefaultBuilderComponents :customMediaComponent="customMediaComponent ?? undefined" />
-        </div>
-      </div>
+      <component :is="CustomBuilderComponents" />
     </div>
+    <DefaultBuilderComponents v-else :customMediaComponent="customMediaComponent ?? undefined" />
   </BaseModal>
 </template>

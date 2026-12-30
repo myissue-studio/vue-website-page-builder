@@ -27,7 +27,7 @@ export function moveSlide(slides: SliderPicture[], from: number, to: number): Sl
   return next
 }
 
-/** Puts the slides of the track in this order. What is not in the list goes away. */
+/** Puts the slides of the track in this order, with their pictures. What is not in the list goes away. */
 export function orderSlides(
   track: Element,
   slides: SliderPicture[],
@@ -39,4 +39,15 @@ export function orderSlides(
       slide.from === null ? makeSlide(index) : (now[slide.from] ?? makeSlide(index)),
     ),
   )
+  slides.forEach(({ src }, index) => {
+    const img = track.children[index]?.querySelector('img')
+    if (img && src && img.getAttribute('src') !== src) img.setAttribute('src', src)
+  })
+}
+
+/** Shows this image of the slider and selects it, like a click on its number. */
+export function goToSlide(container: Element, index: number): void {
+  const number = container.querySelectorAll<HTMLElement>('.pbx-isl-nums span')[index]
+  if (number) number.click()
+  else container.querySelector('.pbx-isl-t')?.children[index]?.querySelector('img')?.click()
 }

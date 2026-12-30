@@ -74,7 +74,7 @@ const componentHelpers: ComponentHelper[] = [
     category: 'Text',
     icon: `
     <span class="material-symbols-outlined">
-    format_h3
+    format_h4
     </span>
     `,
   },
@@ -85,7 +85,7 @@ const componentHelpers: ComponentHelper[] = [
     category: 'Text',
     icon: `
     <span class="material-symbols-outlined">
-    format_h3
+    format_h5
     </span>
     `,
   },
@@ -96,7 +96,7 @@ const componentHelpers: ComponentHelper[] = [
     category: 'Text',
     icon: `
     <span class="material-symbols-outlined">
-    format_h3
+    format_h6
     </span>
     `,
   },
@@ -267,7 +267,7 @@ const componentHelpers: ComponentHelper[] = [
     category: 'Layout',
     icon: `
     <span class="material-symbols-outlined">
-    view_column_3
+    view_column
     </span>
     `,
   },

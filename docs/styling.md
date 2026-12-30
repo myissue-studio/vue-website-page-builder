@@ -161,11 +161,13 @@ Default heading/content helper wrappers that previously used `pbx-py-4 pbx-px-4`
 
 In the right properties panel, style accordions now stay mounted while switching between editable elements, so expanded sections remain open instead of collapsing on each selection change.
 
+In the Slider Settings panel, use the pencil button labeled **Open slider settings** to edit autoplay, slides, and timing. To remove an image, use the circular × button on its thumbnail. At least two images must remain.
+
 ## Button Style Controls In Modals
 
 The builder now uses a wider **Product section settings** modal so product layout and link controls have more room.
 
-In **Add Components to Page** under **Helper Components → Category: Buttons**, you can now choose button link styling before insert:
+In **Add Components to Page** under **Text & buttons → Buttons**, you can now choose button link styling before insert:
 
 - **Text link**: renders helper buttons as text-only links with brand link color.
 - **Button design**: renders helper buttons with brand background and white text.
@@ -173,15 +175,13 @@ In **Add Components to Page** under **Helper Components → Category: Buttons**,
 
 This matches the product CTA styling behavior and keeps contrast readable on brand-colored button backgrounds.
 
-The Buttons helper category now uses a right-side settings panel (same link controls as Product section settings):
+Below the buttons are the same link controls as in Product section settings:
 
 - Text link / Button design
 - Open in new tab
 - Rounded buttons
 
 Selections apply to new helper button inserts, and button-style classes are applied on the anchor element so border-radius controls in the right sidebar can be edited reliably after insert.
-
-For Helper categories without extra options, the right-side settings area stays visible and shows a subtle placeholder message instead of collapsing.
 
 When editing inserted product cards, border-radius controls now map to the visual wrapper where needed:
 

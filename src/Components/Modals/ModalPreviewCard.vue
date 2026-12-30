@@ -2,6 +2,8 @@
 defineProps<{
   title?: string
   description?: string
+  /** Shows when the mouse rests on the card. */
+  hint?: string
 }>()
 
 defineEmits<{
@@ -10,7 +12,7 @@ defineEmits<{
 </script>
 
 <template>
-  <button type="button" class="pbx-modalPreviewCard" @click="$emit('click')">
+  <button type="button" class="pbx-modalPreviewCard" :title="hint" @click="$emit('click')">
     <div class="pbx-modalPreviewCardMedia">
       <slot />
     </div>

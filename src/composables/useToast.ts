@@ -16,7 +16,12 @@ export function useToast() {
     toasts.value = toasts.value.filter((toast) => toast.id !== id)
   }
 
-  function showToast(message: string, type: ToastType = 'success', durationMs = 950): void {
+  /** Something that went wrong stays long enough to read, a success only tells that it worked. */
+  function showToast(
+    message: string,
+    type: ToastType = 'success',
+    durationMs = type === 'success' ? 950 : 5000,
+  ): void {
     const id = nextToastId++
     toasts.value.push({ id, message, type })
 

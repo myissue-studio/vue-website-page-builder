@@ -606,11 +606,12 @@ export function restoreInlineSliderViewports(
     // Force layout so offsetLeft is correct after v-html remount (otherwise all are 0).
     void track.offsetWidth
 
-    if (targetSlide) {
-      track.scrollLeft = targetSlide.offsetLeft
-    } else {
-      track.scrollLeft = snap.scrollLeft
-    }
+    // With two images in view the active one can be the right one: then nothing has to move.
+    const inView =
+      !targetSlide ||
+      (targetSlide.offsetLeft >= snap.scrollLeft - 2 &&
+        targetSlide.offsetLeft + targetSlide.offsetWidth <= snap.scrollLeft + track.clientWidth + 2)
+    track.scrollLeft = inView ? snap.scrollLeft : targetSlide.offsetLeft
   }
 }
 
