@@ -106,13 +106,13 @@ async function insertFormattedText(): Promise<void> {
     <div class="pbx-pasteTextModal">
       <div>
         <label class="pbx-sr-only" for="pbx-paste-text-input">
-          {{ translate('Paste your job post or article here') }}
+          {{ translate('Paste your text') }}
         </label>
         <textarea
           id="pbx-paste-text-input"
           v-model="formattedTextInput"
           class="pbx-myPrimaryTextArea pbx-min-h-96"
-          :placeholder="translate('Paste your job post or article here')"
+          :placeholder="translate('Paste your text')"
           @paste="onPasteTextarea"
           @keydown.meta.enter.prevent="insertFormattedText"
           @keydown.ctrl.enter.prevent="insertFormattedText"
